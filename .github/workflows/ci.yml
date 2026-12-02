@@ -32,48 +32,6 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  # Every push to main becomes a release. The new tag is the only record of the version: nothing is committed back.
-  release:
-    name: Release
-    if: github.event_name == 'push'
-    # Not the audit: a new advisory should not stop releases.
-    needs: check
-    runs-on: windows-latest
-    timeout-minutes: 20
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          # All commits and tags, to find what changed since the last release.
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - name: Next version
-        id: version
-        shell: bash
-        run: |
-          version="$(node scripts/next-version.mjs)"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - if: steps.version.outputs.version
-        run: npm ci
-      - if: steps.version.outputs.version
-        run: npm version ${{ steps.version.outputs.version }} --no-git-tag-version --allow-same-version
-      - if: steps.version.outputs.version
-        run: npm run dist
-      - name: Tag and publish
-        if: steps.version.outputs.version
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-        run: >
-          gh release create "v$VERSION" "dist/ClaudeDevCompanion-$VERSION-portable.exe"
-          --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
-
   # A job of its own, so a failed check shows whether the code or a dependency is the problem. It can also fail on a PR
   # that changes no packages, when a new advisory is published.
   audit:

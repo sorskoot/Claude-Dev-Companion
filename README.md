@@ -20,7 +20,7 @@ Requires `git` and `gh` (logged in with `gh auth login`) on PATH.
 
 ## Versions and releases
 
-Every push to `main` that passes the checks makes a GitHub release with the portable .exe. Git tags (`vX.Y.Z`) hold the
+A release is made by hand: run the **Release** workflow (Actions tab > Release > Run workflow) on `main`. It builds a GitHub release with the portable .exe. Git tags (`vX.Y.Z`) hold the
 version: a `feat:` commit since the last tag gives a minor release, anything else a patch. PR titles must start with a
 type (`feat:`, `fix:`, `chore:`, ...). For a new major version, create the release by hand (for example `v1.0.0`);
 numbering continues from there. The `version` in `package.json` is only a placeholder that the release build overwrites,
