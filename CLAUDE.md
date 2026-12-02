@@ -1,5 +1,13 @@
 # Working in this repo
 
+## Branch names
+
+Do not use the default `claude/...` branch names. Name branches `type/short-description`, where
+`type` is one of the PR title types below (`feat`, `fix`, `docs`, `chore`, and so on), for example
+`feat/diff-search` or `fix/tar-audit`. Use lowercase and hyphens, and keep the description short.
+If a session starts on a `claude/...` branch, rename it (`git branch -m type/short-description`)
+before pushing or opening a PR.
+
 ## PR titles (and commit messages)
 
 The PR title becomes the commit on `main`, and that commit decides the next release version. CI
