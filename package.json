@@ -46,6 +46,7 @@
     "three": "^0.187.0",
     "vue": "^3.5.45"
   },
+  "overrides": { "tar": "^8.1.0" },
   "allowScripts": {
     "electron@45.2.3": true,
     "node-pty@1.1.0": true
