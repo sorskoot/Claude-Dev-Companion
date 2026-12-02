@@ -126,4 +126,4 @@ Fork → `feature/name` → PR. PR titles must start with a type (`feat:`, `fix:
 ## 📄 License
 
 [Timmy Kokke](https://linkedin.com/in/timmykokke). Licensed under [MIT](LICENSE). This is an independent project and is not affiliated with or endorsed by Anthropic. "Claude" is a
-trademark of Anthropic; the starburst in `assets/claude.svg` is a hand-drawn imitation, not an official asset.
+trademark of Anthropic; the app uses its own neutral sparkle icon (`assets/claude.svg`) and no Anthropic logo.
