@@ -1,0 +1,52 @@
+name: Release
+
+# Run by hand: Actions tab > Release > Run workflow, on the branch to release (normally main).
+# The new tag is the only record of the version: nothing is committed back.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # All commits and tags, to find what changed since the last release.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Next version
+        id: version
+        shell: bash
+        run: |
+          version="$(node scripts/next-version.mjs)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - if: steps.version.outputs.version
+        run: npm ci
+      - if: steps.version.outputs.version
+        run: npm version ${{ steps.version.outputs.version }} --no-git-tag-version --allow-same-version
+      - if: steps.version.outputs.version
+        run: npm run dist
+      - name: Tag and publish
+        if: steps.version.outputs.version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: >
+          gh release create "v$VERSION" "dist/ClaudeDevCompanion-$VERSION-portable.exe"
+          --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
