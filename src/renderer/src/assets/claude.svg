@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+<!-- Starburst mark in the Claude style, drawn for this app (not an official asset). Replace with the official SVG if wanted. -->
+<g fill="none" stroke="#d97757" stroke-width="5.4" stroke-linecap="round">
+  <path d="M50.00 41.00L50.00 4.00"/>
+  <path d="M53.44 41.69L63.53 17.33"/>
+  <path d="M56.36 43.64L79.84 20.16"/>
+  <path d="M58.31 46.56L80.56 37.34"/>
+  <path d="M59.00 50.00L94.48 50.00"/>
+  <path d="M58.31 53.44L84.07 64.11"/>
+  <path d="M56.36 56.36L79.30 79.30"/>
+  <path d="M53.44 58.31L63.24 81.97"/>
+  <path d="M50.00 59.00L50.00 96.00"/>
+  <path d="M46.56 58.31L36.18 83.37"/>
+  <path d="M43.64 56.36L19.62 80.38"/>
+  <path d="M41.69 53.44L18.74 62.95"/>
+  <path d="M41.00 50.00L5.14 50.00"/>
+  <path d="M41.69 46.56L16.28 36.03"/>
+  <path d="M43.64 43.64L21.23 21.23"/>
+  <path d="M46.56 41.69L36.61 17.68"/>
+</g>
+</svg>

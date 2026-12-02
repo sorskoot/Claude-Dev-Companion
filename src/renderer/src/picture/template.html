@@ -1,0 +1,197 @@
+<!doctype html>
+<!--
+  Page template for a saved PR picture ("Save as page" in the Picture section of a pull request).
+  export.ts fills the placeholders in double curly braces (title, heading, meta, summary, views). The views
+  placeholder becomes one section with class "view" per picture, each holding the SVG that svg.ts wrote.
+  The page is self-contained: no files next to it, no network. Change the look here.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{title}}</title>
+    <style>
+      :root {
+        --bg: #17191e;
+        --bg-alt: #20242b;
+        --fg: #dfe3ea;
+        --dim: #8b94a3;
+        --border: #2b3039;
+        --accent: #5aa2ff;
+        --added: #4ccd7a;
+        --changed: #e3b341;
+        --removed: #f4645f;
+        --context: #8b94a3;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 28px 32px 56px;
+        background: var(--bg);
+        color: var(--fg);
+        font: 14px/1.55 'Segoe UI', system-ui, -apple-system, sans-serif;
+      }
+      main,
+      header {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 22px;
+      }
+      h2 {
+        margin: 0 0 2px;
+        font-size: 16px;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      code {
+        font: 12px Consolas, 'Cascadia Mono', monospace;
+      }
+      .meta,
+      .caption,
+      .note {
+        color: var(--dim);
+      }
+      .meta {
+        font-size: 12px;
+      }
+      .summary {
+        max-width: 800px;
+        margin: 14px 0 0;
+      }
+      .view {
+        margin-top: 34px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border);
+      }
+      .kind {
+        margin-left: 8px;
+        padding: 1px 8px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: var(--dim);
+        font-size: 11px;
+        font-weight: 400;
+        vertical-align: 2px;
+      }
+      .pic {
+        margin-top: 14px;
+        overflow: auto;
+        cursor: zoom-in;
+      }
+      .pic svg {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+      /* Click a picture to see it at its real size. */
+      .pic.actual {
+        cursor: zoom-out;
+      }
+      .pic.actual svg {
+        max-width: none;
+      }
+      /* Point at a box: its arrows and neighbours stay, the rest fades. */
+      .pic .pic-node,
+      .pic .pic-edge {
+        transition: opacity 0.12s;
+      }
+      .pic.hovering .pic-node:not(.on),
+      .pic.hovering .pic-edge:not(.on) {
+        opacity: 0.22;
+      }
+      details {
+        margin-top: 12px;
+      }
+      summary {
+        color: var(--dim);
+        cursor: pointer;
+      }
+      .parts {
+        margin: 8px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .parts li {
+        padding: 5px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .parts code {
+        display: block;
+        color: var(--dim);
+      }
+      .tag {
+        display: inline-block;
+        min-width: 86px;
+        font-size: 11px;
+      }
+      .tag.added {
+        color: var(--added);
+      }
+      .tag.changed {
+        color: var(--changed);
+      }
+      .tag.removed {
+        color: var(--removed);
+      }
+      .tag.context {
+        color: var(--context);
+      }
+      .none {
+        margin-top: 24px;
+        color: var(--dim);
+      }
+      @media print {
+        .pic {
+          overflow: visible;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>{{heading}}</h1>
+      <div class="meta">{{meta}}</div>
+      <p class="summary">{{summary}}</p>
+    </header>
+    <main>
+      {{views}}
+    </main>
+    <script>
+      for (const pic of document.querySelectorAll('.pic')) {
+        pic.addEventListener('click', () => pic.classList.toggle('actual'))
+        pic.addEventListener('mouseover', (ev) => {
+          const node = ev.target.closest('[data-node]')
+          for (const el of pic.querySelectorAll('.on')) el.classList.remove('on')
+          pic.classList.toggle('hovering', !!node)
+          if (!node) return
+          const id = node.dataset.node
+          const near = new Set([id])
+          for (const edge of pic.querySelectorAll('.pic-edge')) {
+            if (edge.dataset.from !== id && edge.dataset.to !== id) continue
+            edge.classList.add('on')
+            near.add(edge.dataset.from)
+            near.add(edge.dataset.to)
+          }
+          for (const el of pic.querySelectorAll('[data-node]')) if (near.has(el.dataset.node)) el.classList.add('on')
+        })
+        pic.addEventListener('mouseleave', () => {
+          pic.classList.remove('hovering')
+          for (const el of pic.querySelectorAll('.on')) el.classList.remove('on')
+        })
+      }
+    </script>
+  </body>
+</html>
