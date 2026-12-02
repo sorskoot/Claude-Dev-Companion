@@ -321,7 +321,12 @@ export async function prCommitFiles(cwd: string, number: number, sha: string): P
   } catch {
     // From the repository the PR belongs to (not necessarily `origin`, which may be a fork).
     const repo = await repoRef(cwd)
-    await git(cwd, ['fetch', '--quiet', `https://github.com/${repo.owner}/${repo.name}.git`, `refs/pull/${number}/head`], { timeoutMs: 120_000 })
+    // Over HTTPS with gh's credentials, so a private repository works even when `origin` is SSH.
+    await git(
+      cwd,
+      ['-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential', 'fetch', '--quiet', `https://github.com/${repo.owner}/${repo.name}.git`, `refs/pull/${number}/head`],
+      { timeoutMs: 120_000 }
+    )
   }
   return commitFiles(cwd, sha)
 }

@@ -17,7 +17,7 @@ import { errorMessage, fullDate, timeAgo } from '../util'
 import { repoFromUrl } from '../../../shared/ghImage'
 
 // Every open PR keeps its own pane (hidden while another tab is shown); `active` is the one on screen.
-const props = defineProps<{ number: number; active: boolean; me: string | null }>()
+const props = defineProps<{ number: number; active: boolean; me: string | null; currentBranch: string | null }>()
 const emit = defineEmits<{
   (e: 'open-file', path: string): void
   /** A file of one commit, or of the uncommitted changes, was clicked. */
@@ -75,13 +75,14 @@ const onBranch = ref(false)
 const openCommit = ref<string | null>(null)
 const commitFiles = ref<DiffFiles | null>(null)
 const commitFilesError = ref('')
+// Counts the opens of a commit, so a slow answer of an earlier open cannot overwrite a later one.
+let commitOpenSeq = 0
 // The PR's own branch is checked out here (a fork PR's branch of the same name is not it).
 const isThisBranch = (branch: string | null | undefined): boolean => !!branch && !!pr.value && !pr.value.isCrossRepository && branch === pr.value.headRefName
 // GitHub's commit list of a PR stops at 250.
 const COMMITS_CAP = 250
-async function recheckBranch(): Promise<void> {
-  const st = await window.api.gitStatus().catch(() => null)
-  const now = isThisBranch(st?.branch)
+function setOnBranch(branch: string | null | undefined): void {
+  const now = isThisBranch(branch)
   if (now === onBranch.value) return
   onBranch.value = now
   if (openCommit.value === UNCOMMITTED) {
@@ -89,9 +90,16 @@ async function recheckBranch(): Promise<void> {
     commitFiles.value = null
   }
 }
+async function recheckBranch(): Promise<void> {
+  const st = await window.api.gitStatus().catch(() => null)
+  setOnBranch(st?.branch)
+}
+// A checkout from the Branches panel changes the branch without a window focus event.
+watch(() => props.currentBranch, (b) => setOnBranch(b))
 async function loadCommits(n: number): Promise<void> {
   commits.value = []
   commitsError.value = ''
+  commitOpenSeq++
   openCommit.value = null
   commitFiles.value = null
   try {
@@ -110,17 +118,19 @@ onBeforeUnmount(() => window.removeEventListener('focus', recheckBranch))
 async function toggleCommit(id: string): Promise<void> {
   if (openCommit.value === id) {
     openCommit.value = null
+    commitOpenSeq++
     return
   }
   const n = props.number
+  const seq = ++commitOpenSeq
   openCommit.value = id
   commitFiles.value = null
   commitFilesError.value = ''
   try {
     const r = id === UNCOMMITTED ? await window.api.gitCompare('HEAD', WORKTREE, false) : await window.api.ghPrCommitFiles(n, id)
-    if (openCommit.value === id && n === props.number) commitFiles.value = r
+    if (seq === commitOpenSeq && n === props.number) commitFiles.value = r
   } catch (e) {
-    if (openCommit.value === id) commitFilesError.value = errorMessage(e)
+    if (seq === commitOpenSeq) commitFilesError.value = errorMessage(e)
   }
 }
 const commitItems = computed<TreeItem[]>(() => (commitFiles.value?.files ?? []).map((f) => ({ path: f.path, badge: f.status, badgeClass: f.status })))
