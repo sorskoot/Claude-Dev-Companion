@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { registerPrivilegedScheme, registerProtocol } from './protocol'
 import { registerGhImageProtocol } from './ghImage'
 import { registerIpc, focusedWindowState } from './ipc'
-import { allWindows, createWindow, openExternalSafe, openWorkspace } from './windows'
+import { allWindows, createWindow, openExternalSafe, openWorkspace, switchWorkspace } from './windows'
 import { FEEDBACK_REPO, type FeedbackKind } from '../shared/api'
 import { openInVsCode } from './vscode'
 
@@ -60,6 +60,34 @@ function buildMenu(): void {
                 ? dialog.showOpenDialog(win, { properties: ['openDirectory'] })
                 : dialog.showOpenDialog({ properties: ['openDirectory'] }))
               if (!r.canceled) await openWorkspace(focusedWindowState(), r.filePaths[0]).catch(showError)
+            }
+          },
+          {
+            label: 'Open Folder in Current Window...',
+            accelerator: 'Ctrl+Shift+O',
+            click: async () => {
+              // Capture the window now: focus can move while the dialogs are open.
+              const win = BrowserWindow.getFocusedWindow()
+              const state = focusedWindowState()
+              const r = await (win
+                ? dialog.showOpenDialog(win, { properties: ['openDirectory'] })
+                : dialog.showOpenDialog({ properties: ['openDirectory'] }))
+              if (r.canceled) return
+              // Replaces the project of the window it was started from; without a window it opens a new one.
+              if (!state) return void (await openWorkspace(null, r.filePaths[0]).catch(showError))
+              if (!win || win.isDestroyed()) return
+              const running = state.terms.size
+              if (running > 0) {
+                const c = await dialog.showMessageBox(win, {
+                  type: 'warning',
+                  buttons: ['Open Folder', 'Cancel'],
+                  defaultId: 1,
+                  cancelId: 1,
+                  message: `Opening another folder ends the ${running} running Claude session${running === 1 ? '' : 's'} and commands in this window. Continue?`
+                })
+                if (c.response !== 0 || win.isDestroyed()) return
+              }
+              await switchWorkspace(state, r.filePaths[0]).catch(showError)
             }
           },
           { label: 'New Window', accelerator: 'Ctrl+Shift+N', click: () => void createWindow(null) },
