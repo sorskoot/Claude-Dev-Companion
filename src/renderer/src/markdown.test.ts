@@ -20,6 +20,11 @@ describe('GitHub colour syntax', () => {
   it('rejects anything that is not a plain colour', () => {
     expect(html('$\\color{red;background:url(x)}{t}$')).not.toContain('<span')
   })
+  it('rejects hex colours of invalid length', () => {
+    expect(html('$\\color{#12345}{warn}$')).not.toContain('<span')
+    expect(html('$\\color{#1234567}{warn}$')).not.toContain('<span')
+    expect(html('$\\color{#1234}{warn}$')).toContain('<span style="color: #1234">warn</span>')
+  })
   it('leaves other dollar text alone', () => {
     expect(html('costs $5 and $10')).toContain('costs $5 and $10')
   })

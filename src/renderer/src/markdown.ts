@@ -10,7 +10,7 @@ const purify = DOMPurify(window)
 
 // GitHub's coloured-text math: $\color{#ff71ce}{\textsf{text}}$ (also named colours, e.g. $\color{red}{text}$).
 // Only this form is handled, not general LaTeX. The colour is strictly validated before it reaches a style attribute.
-const COLOR_MATH = /^\$\\color\{(#[0-9a-f]{3,8}|[a-z]+)\}\{((?:\\(?:textsf|textbf|textit|texttt|text|mathrm|mathbf|mathit|mathsf)\{([^{}$]*)\}|[^{}$\\]*))\}\$/i
+const COLOR_MATH = /^\$\\color\{(#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]+)\}\{((?:\\(?:textsf|textbf|textit|texttt|text|mathrm|mathbf|mathit|mathsf)\{([^{}$]*)\}|[^{}$\\]*))\}\$/i
 md.inline.ruler.before('escape', 'color_math', (state, silent) => {
   if (state.src.charCodeAt(state.pos) !== 0x24 /* $ */) return false
   const m = COLOR_MATH.exec(state.src.slice(state.pos))
