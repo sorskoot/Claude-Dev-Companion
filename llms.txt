@@ -1,0 +1,23 @@
+# Claude Dev Companion
+
+> A Windows desktop app (Electron, Vue 3, TypeScript) for reading git changes and GitHub pull requests next to your Claude sessions. Browse diffs and PRs, leave notes on lines, and send them to a Claude session as one prompt. Built on the `git` and `gh` CLIs; read-only apart from a few clearly named actions (branch switching, fetch/pull, local clean-up, Approve and Merge on a PR).
+
+Requires Node.js, `git` and `gh` (logged in) on PATH. Run `npm install`, then `npm run dev`. Tests: `npm test`. Type check: `npm run typecheck`.
+
+## Docs
+
+- [README](https://github.com/sorskoot/Claude-Dev-Companion/blob/main/README.md): concept, feature table, quick start, tech stack and project structure
+- [Features](https://github.com/sorskoot/Claude-Dev-Companion/blob/main/docs/FEATURES.md): full details of every feature
+- [Plan](https://github.com/sorskoot/Claude-Dev-Companion/blob/main/PLAN.md): roadmap and current status
+- [Contributing rules](https://github.com/sorskoot/Claude-Dev-Companion/blob/main/CLAUDE.md): PR title format (conventional commits) that decides the release version
+
+## Code layout
+
+- [src/main](https://github.com/sorskoot/Claude-Dev-Companion/tree/main/src/main): Electron main process, `git`/`gh` calls (`cli.ts`), IPC, windows, `cdc://` file protocol
+- [src/preload](https://github.com/sorskoot/Claude-Dev-Companion/tree/main/src/preload): typed bridge to the renderer
+- [src/shared/api.ts](https://github.com/sorskoot/Claude-Dev-Companion/blob/main/src/shared/api.ts): the IPC contract
+- [src/renderer](https://github.com/sorskoot/Claude-Dev-Companion/tree/main/src/renderer): Vue 3 UI; Monaco is wrapped by `src/components/DiffView.vue`
+
+## Optional
+
+- [License (MIT)](https://github.com/sorskoot/Claude-Dev-Companion/blob/main/LICENSE): independent project, not affiliated with or endorsed by Anthropic
