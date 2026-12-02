@@ -1,4 +1,4 @@
-import type { Branch, ChangedFile, ChangeStatus, Commit, DiffFile, MergeMethod, MergeSettings, PrSummary, StatusResult, Worktree } from '../shared/api'
+import type { Branch, ChangedFile, ChangeStatus, Commit, DiffFile, MergeMethod, MergeSettings, PrCommit, PrSummary, StatusResult, Worktree } from '../shared/api'
 import { MERGE_METHODS } from '../shared/prActions'
 
 /** Fields `parsePrList` reads; pass to `gh pr list --json`. */
@@ -170,6 +170,23 @@ export function parseWorktrees(out: string): Worktree[] {
   }
   finish()
   return list
+}
+
+/** Output of `gh api repos/o/r/pulls/N/commits --jq '.[]'` (one JSON object per line) as commits. */
+export function parsePrCommits(out: string): PrCommit[] {
+  return out
+    .split('\n')
+    .filter((l) => l.trim())
+    .map((l) => {
+      const c = JSON.parse(l) as { sha: string; commit: { message?: string; author?: { name?: string; date?: string } }; author?: { login?: string } | null }
+      return {
+        sha: c.sha,
+        short: c.sha.slice(0, 7),
+        author: c.author?.login ?? c.commit.author?.name ?? 'ghost',
+        date: c.commit.author?.date ?? '',
+        subject: (c.commit.message ?? '').split('\n')[0]
+      }
+    })
 }
 
 export const LOG_FORMAT = '%H%x1f%h%x1f%an%x1f%aI%x1f%s%x1f%D%x1e'

@@ -585,6 +585,7 @@ const canPull = computed(() => !!(status.value?.branch && status.value.upstream 
               :active="activeId === t.id"
               :me="health?.ghUser ?? null"
               @open-file="(p) => selectPrFileOf(t.id, p)"
+              @open-source="selectGit"
               @title="(title) => setTitle(t.id, title)"
               @changed="refreshAll"
             />

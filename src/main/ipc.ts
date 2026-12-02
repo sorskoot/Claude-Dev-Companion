@@ -113,6 +113,8 @@ const handlers: Handlers = {
     return ghSvc.prDetail(gitRoot(ctx), number)
   },
   ghPrFileSides: async (ctx, number, path) => ghSvc.prFileSides(gitRoot(ctx), number, path),
+  ghPrCommits: async (ctx, number) => ghSvc.prCommits(gitRoot(ctx), number),
+  ghPrCommitFiles: async (ctx, number, sha) => ghSvc.prCommitFiles(gitRoot(ctx), number, sha),
   ghPrFileBlobs: async (ctx, number, path) => ghSvc.prFileBlobs(gitRoot(ctx), number, path),
   ghPrApprove: async (ctx, request) => approvePr(gitRoot(ctx), request),
   ghPrMerge: async (ctx, request) => mergePr(gitRoot(ctx), request),

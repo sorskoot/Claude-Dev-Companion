@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseBranches, parseLog, parseNameStatus, parsePrList, parseStatus, parseWorktrees } from './parsers'
+import { parseBranches, parseLog, parseNameStatus, parsePrCommits, parsePrList, parseStatus, parseWorktrees } from './parsers'
 
 describe('parseStatus', () => {
   it('parses branch header, changed, renamed, conflicted and untracked entries', () => {
@@ -118,4 +118,18 @@ describe('parsePrList', () => {
     expect(a).not.toHaveProperty('latestReviews')
     expect(b).toMatchObject({ author: 'ghost', reviewRequests: [], reviewedBy: [], reviewDecision: '', mergeable: '' })
   })
+})
+
+describe('parsePrCommits', () => {
+  it('reads one commit per line, using the first message line and the login when there is one', () => {
+    const out = [
+      JSON.stringify({ sha: 'a'.repeat(40), commit: { message: 'feat: one\n\nbody', author: { name: 'Ann', date: '2026-01-01T00:00:00Z' } }, author: { login: 'ann' } }),
+      JSON.stringify({ sha: 'b'.repeat(40), commit: { message: 'fix: two', author: { name: 'Bob', date: '2026-01-02T00:00:00Z' } }, author: null })
+    ].join('\n')
+    const c = parsePrCommits(out + '\n')
+    expect(c).toHaveLength(2)
+    expect(c[0]).toMatchObject({ short: 'aaaaaaa', subject: 'feat: one', author: 'ann' })
+    expect(c[1]).toMatchObject({ subject: 'fix: two', author: 'Bob', date: '2026-01-02T00:00:00Z' })
+  })
+  it('returns nothing for empty output', () => expect(parsePrCommits('')).toEqual([]))
 })

@@ -203,6 +203,16 @@ export interface PrFile {
   deletions: number
 }
 
+/** One commit of a pull request, oldest first. */
+export interface PrCommit {
+  sha: string
+  short: string
+  author: string
+  date: string
+  /** First line of the message. */
+  subject: string
+}
+
 export type MergeMethod = 'merge' | 'squash' | 'rebase'
 
 /** What the repository allows when a PR is merged. */
@@ -263,6 +273,8 @@ export interface PrDetail {
   files: PrFile[]
   /** Commit the PR head points at; a risk analysis of another commit is out of date. */
   headRefOid: string
+  /** The head branch lives in another repository (a fork). */
+  isCrossRepository: boolean
 }
 
 export type PrRiskLevel = 'high' | 'medium' | 'low'
@@ -406,6 +418,10 @@ export interface Api {
   ghPrList(): Promise<PrSummary[]>
   ghPrDetail(number: number): Promise<PrDetail>
   ghPrFileSides(number: number, path: string): Promise<FileSides>
+  /** The commits of a PR, oldest first. */
+  ghPrCommits(number: number): Promise<PrCommit[]>
+  /** Files one commit of the PR changed. Fetches the PR head into the local repo when the commit is not there yet. */
+  ghPrCommitFiles(number: number, sha: string): Promise<DiffFiles>
   ghPrFileBlobs(number: number, path: string): Promise<FileBlobs>
   /** WRITES TO GITHUB: submit an approving review. Only call after the user confirmed. */
   ghPrApprove(request: ApproveRequest): Promise<void>
@@ -474,6 +490,8 @@ export const API_METHODS = [
   'ghPrList',
   'ghPrDetail',
   'ghPrFileSides',
+  'ghPrCommits',
+  'ghPrCommitFiles',
   'ghPrFileBlobs',
   'ghPrApprove',
   'ghPrMerge',
