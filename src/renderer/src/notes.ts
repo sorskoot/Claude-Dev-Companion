@@ -1,7 +1,7 @@
 import { ref, watch } from 'vue'
 import type { GitSource } from '../../shared/api'
 import type { AskOptions } from './claude'
-import { describeChange, fileRef } from './prompts'
+import { describeChange, fileRef, prFilePatch } from './prompts'
 
 // Review notes for Claude: comments you leave on lines of any diff (local changes, a commit, a compare, a PR file).
 // They stay in this window (saved per workspace folder) until "Send to Claude" puts them all in one prompt.
@@ -46,7 +46,7 @@ function inlineCode(code: string): string {
 
 function describeTarget(t: NoteTarget): { subject: string; how: string } {
   if (t.kind === 'git') return describeChange(t.source)
-  return { subject: `the changes to ${fileRef(t.path)} in pull request #${t.number}`, how: `Use gh pr diff ${t.number}.` }
+  return { subject: `the changes to ${fileRef(t.path)} in pull request #${t.number}`, how: `Get just this file's diff with: ${prFilePatch(t.number, t.path)}` }
 }
 
 /** One prompt with every note, grouped per diff, for Claude to work through. */

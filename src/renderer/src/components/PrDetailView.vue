@@ -6,6 +6,7 @@ import MarkdownView from './MarkdownView.vue'
 import AskClaude from './AskClaude.vue'
 import FindBar from './FindBar.vue'
 import { useDomFind } from '../find'
+import { isLargePr } from '../../../shared/prSize'
 import { askAboutPr, handleReviewComment, resolvePrConflict, reviewPr, summarizePr } from '../prompts'
 import { askClaudeKey } from '../claude'
 import FileTree, { type TreeItem } from './FileTree.vue'
@@ -66,6 +67,7 @@ const hasConflict = computed(() => pr.value?.state === 'OPEN' && pr.value.mergea
 const openThreads = computed(() => pr.value?.threads.filter((t) => !t.isResolved) ?? [])
 const resolvedThreads = computed(() => pr.value?.threads.filter((t) => t.isResolved) ?? [])
 // What kind of files changed and where: drawn as the change map, and the cheap check before a picture is asked for.
+const tooLarge = computed(() => !!pr.value && isLargePr(Math.max(pr.value.files.length, pr.value.changedFiles), pr.value.additions, pr.value.deletions))
 const shape = computed(() => prShape(pr.value?.files ?? []))
 // ---- commits of the PR, and the uncommitted changes when its branch is checked out here ----
 const UNCOMMITTED = 'uncommitted'
@@ -216,7 +218,7 @@ const fileItems = computed<TreeItem[]>(() =>
 const askItems = computed(() => [
   { label: 'Summarize this PR', text: summarizePr(props.number), pr: props.number },
   { label: 'Review this PR', text: reviewPr(props.number), pr: props.number },
-  { label: 'Ask a question in a new session', text: askAboutPr(props.number), pr: props.number, newSession: `PR #${props.number}` }
+  { label: 'Ask a question in a new session', text: askAboutPr(props.number, tooLarge.value), pr: props.number, newSession: `PR #${props.number}` }
 ])
 // Find in the PR page (description, checks, comments, reviews).
 const scrollEl = ref<HTMLElement>()
@@ -366,6 +368,11 @@ const link = (url: string | undefined) => url && void window.api.openExternal(ur
           </div>
 
           <h3>Files changed ({{ pr.files.length }})</h3>
+          <div v-if="tooLarge" class="large-note">
+            This pull request is too large to open in one go ({{ pr.changedFiles }} files, +{{ pr.additions }} / -{{ pr.deletions }}).
+            GitHub cuts off its full diff, so Claude reads it file by file and may not cover every file in one answer.
+            <template v-if="pr.files.length < pr.changedFiles"> GitHub lists only the first {{ pr.files.length }} files, so the list below is incomplete.</template>
+          </div>
           <div class="risk-bar">
             <button class="ask-btn" :disabled="riskRunning" :title="riskTitle" @click="analyze">
               <img :src="claudeMark" alt="" />{{ riskRunning ? `Analyzing... ${riskSeconds}s` : risk ? 'Re-analyze risk' : 'Analyze risk' }}
@@ -449,5 +456,13 @@ const link = (url: string | undefined) => url && void window.api.openExternal(ur
 }
 .commit-files {
   margin: 2px 0 6px 18px;
+}
+.large-note {
+  margin: 6px 0;
+  padding: 6px 10px;
+  border: 1px solid var(--warn);
+  border-radius: 4px;
+  color: var(--warn);
+  font-size: 12px;
 }
 </style>

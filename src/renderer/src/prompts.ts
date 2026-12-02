@@ -63,12 +63,26 @@ export const resolvePrConflict = (n: number): string => `/resolve-pr-conflict ${
 /** Ends with a space so the user can add details before sending. */
 export const handleReviewComment = (n: number, url: string): string => `/handle-review-comment ${n} ${url} `
 
-/** Context for a question about the PR, ending in a space so the user types the question right after it. */
-export const askAboutPr = (n: number): string =>
-  `I have a question about pull request #${n}. Use gh pr view ${n} --comments and gh pr diff ${n} for context. My question: `
+/**
+ * How Claude gets the diff of one file of a PR. Not `gh pr diff`: GitHub refuses or cuts off that diff on very large PRs.
+ * The files endpoint is paged, so it works for any size (`:owner` and `:repo` are filled in by gh from the checkout).
+ */
+export const prFilePatch = (n: number, path: string): string =>
+  `gh api --paginate repos/:owner/:repo/pulls/${n}/files --jq '.[] | select(.filename == ${JSON.stringify(path).replace(/'/g, "'\''")}) | .patch'`
 
-export const explainPrFile =(n: number, path: string): string =>
-  `Explain the changes to ${fileRef(path)} in pull request #${n}: what changed and why it matters. Use gh pr diff ${n}.`
+/** What a PR-wide prompt tells Claude to read; on a large PR the full diff is skipped. */
+const prContext = (n: number, large: boolean): string =>
+  large
+    ? `Use gh pr view ${n} --comments. The diff is too large to read in one go: do not run gh pr diff ${n}. ` +
+      `List the changed files with gh api --paginate repos/:owner/:repo/pulls/${n}/files --jq '.[].filename' and read the diff of single files only (${'`'}gh api --paginate repos/:owner/:repo/pulls/${n}/files${'`'} has a patch per file).`
+    : `Use gh pr view ${n} --comments and gh pr diff ${n} for context.`
+
+/** Context for a question about the PR, ending in a space so the user types the question right after it. */
+export const askAboutPr = (n: number, large = false): string =>
+  `I have a question about pull request #${n}. ${prContext(n, large)} My question: `
+
+export const explainPrFile = (n: number, path: string): string =>
+  `Explain the changes to ${fileRef(path)} in pull request #${n}: what changed and why it matters. Get just this file's diff with: ${prFilePatch(n, path)}`
 
 export const reviewPrFile = (n: number, path: string): string =>
-  `Review the changes to ${fileRef(path)} in pull request #${n} for bugs, risks and unclear code. Use gh pr diff ${n}.`
+  `Review the changes to ${fileRef(path)} in pull request #${n} for bugs, risks and unclear code. Get just this file's diff with: ${prFilePatch(n, path)}`

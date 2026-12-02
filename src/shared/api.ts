@@ -271,6 +271,8 @@ export interface PrDetail {
   reviews: PrReview[]
   threads: PrThread[]
   files: PrFile[]
+  /** How many files the PR changes in all; more than `files.length` when GitHub's list is cut off (3000). */
+  changedFiles: number
   /** Commit the PR head points at; a risk analysis of another commit is out of date. */
   headRefOid: string
   /** The head branch lives in another repository (a fork). */
