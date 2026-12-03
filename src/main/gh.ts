@@ -12,6 +12,7 @@ import type {
   PrCheck,
   PrComment,
   PrDetail,
+  PrFile,
   PrReview,
   PrSummary,
   PrThread
@@ -135,16 +136,24 @@ interface RawCheck {
   targetUrl?: string
 }
 
+/** `gh pr view --json files` returns at most this many files. */
+const GH_VIEW_FILES_LIMIT = 100
+
 export async function prDetail(cwd: string, number: number): Promise<PrDetail> {
   assertNumber(number)
   const fields =
-    'number,title,body,author,state,isDraft,url,headRefName,baseRefName,reviewDecision,mergeable,mergeStateStatus,createdAt,labels,additions,deletions,statusCheckRollup,comments,reviews,files,headRefOid,isCrossRepository'
+    'number,title,body,author,state,isDraft,url,headRefName,baseRefName,reviewDecision,mergeable,mergeStateStatus,createdAt,labels,additions,deletions,statusCheckRollup,comments,reviews,files,changedFiles,headRefOid,isCrossRepository'
   const [view, repo] = await Promise.all([
     gh(cwd, ['pr', 'view', String(number), '--json', fields]),
     repoInfo(cwd)
   ])
   const pr = JSON.parse(view.stdout)
   const th = await threads(cwd, repo, number)
+  // `gh pr view --json files` stops at 100 files; a PR that reaches that gets the full, paged list.
+  const files: PrFile[] =
+    (pr.files ?? []).length >= GH_VIEW_FILES_LIMIT
+      ? await prFilesAll(cwd, number)
+      : (pr.files ?? [])
   const checks: PrCheck[] = ((pr.statusCheckRollup ?? []) as RawCheck[]).map((c) => ({
     name: c.name ?? c.context ?? 'check',
     state: (c.conclusion || c.state || c.status || '').toLowerCase(),
@@ -188,11 +197,8 @@ export async function prDetail(cwd: string, number: number): Promise<PrDetail> {
     comments,
     reviews,
     threads: th,
-    files: (pr.files ?? []).map((f: { path: string; additions: number; deletions: number }) => ({
-      path: f.path,
-      additions: f.additions,
-      deletions: f.deletions
-    })),
+    files: files.map((f) => ({ path: f.path, additions: f.additions, deletions: f.deletions })),
+    changedFiles: pr.changedFiles ?? files.length,
     headRefOid: pr.headRefOid ?? '',
     isCrossRepository: !!pr.isCrossRepository
   }

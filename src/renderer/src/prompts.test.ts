@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_TREE, WORKTREE } from '../../shared/api'
-import { explainChange, explainCommit, fileRef, handleReviewComment, referenceFile, resolvePrConflict, reviewChange, reviewPr, summarizePr } from './prompts'
+import { askAboutPr, explainPrFile, explainChange, explainCommit, fileRef, handleReviewComment, referenceFile, resolvePrConflict, reviewChange, reviewPr, summarizePr } from './prompts'
 
 describe('prompts', () => {
   it('writes @mentions, and backticks for paths with spaces', () => {
@@ -46,5 +46,23 @@ describe('app skill prompts', () => {
     const url = 'https://github.com/o/r/pull/12#discussion_r3456'
     expect(handleReviewComment(12, url)).toBe(`/handle-review-comment 12 ${url} `)
     expect(resolvePrConflict(7).includes('\n')).toBe(false)
+  })
+})
+
+describe('pull request prompts', () => {
+  it('fetch one file through the paged files endpoint, not gh pr diff', () => {
+    const t = explainPrFile(9, 'src/a b.ts')
+    expect(t).toContain('pulls/9/files')
+    expect(t).toContain('"src/a b.ts"')
+    expect(t).not.toContain('gh pr diff')
+  })
+  it('escapes a single quote in the path for the shell', () => {
+    expect(explainPrFile(9, "src/it's.ts")).toContain(`"src/it'\''s.ts"`)
+  })
+  it('skip the full diff on a large PR', () => {
+    expect(askAboutPr(9)).toContain('gh pr diff 9')
+    const large = askAboutPr(9, true)
+    expect(large).toContain('do not run gh pr diff 9')
+    expect(large.endsWith('My question: ')).toBe(true)
   })
 })

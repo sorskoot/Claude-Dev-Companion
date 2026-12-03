@@ -34,7 +34,7 @@ describe('notes', () => {
       note({ id: '3', target: { kind: 'pr', number: 12, path: 'docs/my file.md' }, side: 'original', startLine: 2, endLine: 2, body: 'Why removed?' })
     ])
     expect(text).toContain('About my uncommitted changes to @src/a.ts. Use git diff HEAD -- src/a.ts.\n- Lines 3-5: `` const a = `b` ``\n  First\n  over two lines\n- Line 9: `return x`\n  Second')
-    expect(text).toContain('About the changes to `docs/my file.md` in pull request #12. Use gh pr diff 12.\n- Old line 2\n  Why removed?')
+    expect(text).toContain('About the changes to `docs/my file.md` in pull request #12. Get just this file\'s diff with: gh api --paginate repos/:owner/:repo/pulls/12/files --jq \'.[] | select(.filename == "docs/my file.md") | .patch\'\n- Old line 2\n  Why removed?')
     // Groups are ordered by path.
     expect(text.indexOf('docs/my file.md')).toBeLessThan(text.indexOf('@src/a.ts'))
   })
