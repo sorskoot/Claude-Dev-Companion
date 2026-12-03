@@ -1,8 +1,11 @@
-import { CliError, gh, ghBytes } from './cli'
-import { PR_LIST_FIELDS, parseMergeSettings, parsePrList, type RawRepo } from './parsers'
+import { CliError, gh, ghBytes, git } from './cli'
+import { commitFiles } from './git'
+import { PR_LIST_FIELDS, parseMergeSettings, parsePrCommits, parsePrList, type RawRepo } from './parsers'
 import { imageMime, isViewableBinary } from '../shared/fileKinds'
 import { PR_LIST_LIMIT } from '../shared/api'
 import type {
+  DiffFiles,
+  PrCommit,
   FileBlobs,
   FileSides,
   MergeSettings,
@@ -135,7 +138,7 @@ interface RawCheck {
 export async function prDetail(cwd: string, number: number): Promise<PrDetail> {
   assertNumber(number)
   const fields =
-    'number,title,body,author,state,isDraft,url,headRefName,baseRefName,reviewDecision,mergeable,mergeStateStatus,createdAt,labels,additions,deletions,statusCheckRollup,comments,reviews,files,headRefOid'
+    'number,title,body,author,state,isDraft,url,headRefName,baseRefName,reviewDecision,mergeable,mergeStateStatus,createdAt,labels,additions,deletions,statusCheckRollup,comments,reviews,files,headRefOid,isCrossRepository'
   const [view, repo] = await Promise.all([
     gh(cwd, ['pr', 'view', String(number), '--json', fields]),
     repoInfo(cwd)
@@ -190,7 +193,8 @@ export async function prDetail(cwd: string, number: number): Promise<PrDetail> {
       additions: f.additions,
       deletions: f.deletions
     })),
-    headRefOid: pr.headRefOid ?? ''
+    headRefOid: pr.headRefOid ?? '',
+    isCrossRepository: !!pr.isCrossRepository
   }
 }
 
@@ -296,4 +300,33 @@ export async function prFilesAll(cwd: string, number: number): Promise<Array<{ p
     .split('\n')
     .filter((l) => l.trim())
     .map((l) => JSON.parse(l) as { path: string; additions: number; deletions: number })
+}
+
+/** The commits of a PR, oldest first (GitHub pages up to 250). */
+export async function prCommits(cwd: string, number: number): Promise<PrCommit[]> {
+  assertNumber(number)
+  const repo = await repoRef(cwd)
+  const { stdout } = await gh(cwd, ['api', '--paginate', `repos/${repo.owner}/${repo.name}/pulls/${number}/commits?per_page=100`, '--jq', '.[]'], {
+    timeoutMs: 60_000
+  })
+  return parsePrCommits(stdout)
+}
+
+/** Files one commit of the PR changed. A commit that is not in the local repo yet is fetched with the PR head. */
+export async function prCommitFiles(cwd: string, number: number, sha: string): Promise<DiffFiles> {
+  assertNumber(number)
+  if (!/^[0-9a-f]{7,64}$/i.test(sha)) throw new Error(`Invalid commit: ${sha}`)
+  try {
+    await git(cwd, ['cat-file', '-e', `${sha}^{commit}`])
+  } catch {
+    // From the repository the PR belongs to (not necessarily `origin`, which may be a fork).
+    const repo = await repoRef(cwd)
+    // Over HTTPS with gh's credentials, so a private repository works even when `origin` is SSH.
+    await git(
+      cwd,
+      ['-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential', 'fetch', '--quiet', `https://github.com/${repo.owner}/${repo.name}.git`, `refs/pull/${number}/head`],
+      { timeoutMs: 120_000 }
+    )
+  }
+  return commitFiles(cwd, sha)
 }
