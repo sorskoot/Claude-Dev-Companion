@@ -42,3 +42,8 @@ Format: `type(optional-scope)!: short description`
   `chore: replace imitation Claude logo with a neutral sparkle icon`.
 
 Always check a title against this before running `gh pr create`.
+
+## PR descriptions
+
+When opening or updating a PR, always write the title and description with the
+`write-pr-description` skill. Do not write the body inline.
