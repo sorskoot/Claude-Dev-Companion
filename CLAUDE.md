@@ -8,6 +8,12 @@ Do not use the default `claude/...` branch names. Name branches `type/short-desc
 If a session starts on a `claude/...` branch, rename it (`git branch -m type/short-description`)
 before pushing or opening a PR.
 
+## Starting a worktree
+
+A new worktree branches from local `main`, which may be behind `origin/main`. Before making
+changes, run `git fetch origin` and make sure the branch is based on the latest `origin/main`
+(`git rebase origin/main` if it is not). Do this again before opening a PR.
+
 ## PR titles (and commit messages)
 
 The PR title becomes the commit on `main`, and that commit decides the next release version. CI
