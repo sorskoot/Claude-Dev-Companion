@@ -59,6 +59,10 @@ function afterAction(notice: string): void {
   void load()
   emit('changed')
 }
+function afterCheckout(notice: string): void {
+  actionNotice.value = notice
+  emit('changed')
+}
 
 const checkClass = (s: string) => (['success', 'neutral', 'skipped'].includes(s) ? 'ok' : ['failure', 'error', 'timed_out', 'cancelled', 'action_required'].includes(s) ? 'bad' : 'warn')
 // owner/name, so images attached to a private repo PR can be loaded.
@@ -290,7 +294,7 @@ const link = (url: string | undefined) => url && void window.api.openExternal(ur
             <span class="ok">+{{ pr.additions }}</span> <span class="bad">-{{ pr.deletions }}</span>
           </div>
           <div v-if="actionNotice" class="ok" role="status" style="margin-top: 8px">{{ actionNotice }}</div>
-          <PrActions :key="pr.number" :pr="pr" :me="me" :refreshing="loading" @acted="afterAction" />
+          <PrActions :key="pr.number" :pr="pr" :me="me" :refreshing="loading" @acted="afterAction" @checkout="afterCheckout" />
           <ChangeMap :shape="shape" />
 
           <div v-if="hasConflict" class="risk-bar">

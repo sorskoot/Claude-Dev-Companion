@@ -68,6 +68,9 @@ only buttons that change a pull request on GitHub. (Claude sessions and your sav
   base since you loaded it, nothing happens: refresh and look again. The app never bypasses branch rules, turns on
   auto-merge or deletes a branch (a repository set to delete merged branches still does; the confirmation says so).
   A repository that requires a merge queue refuses the merge: use GitHub for that.
+- **Check out in VS Code Insiders** (in an open PR, under its header) checks out the PR in the current workspace using
+  `gh pr checkout`, then opens that folder in VS Code Insiders. Uncommitted changes are confirmed first; Git may carry
+  them over or refuse conflicting changes. Checkout does not force-reset a local branch.
 - **Which session gets a prompt**: a prompt about a pull request (summarize, review, explain or review one of its files)
   only goes into a running session that was started for that PR (the one in front, else the one used last). When there
   is none, a new tab `PR #<n>` opens, so it is never typed into the session of another PR. **Ask a question in a new

@@ -8,7 +8,7 @@ import { errorMessage } from '../util'
 // confirmation dialog, and both act on the commit that was on screen when that dialog opened.
 const props = defineProps<{ pr: PrDetail; me: string | null; refreshing: boolean }>()
 /** `acted` fires after every attempt, also a failed one: the PR may have changed. `notice` says what succeeded. */
-const emit = defineEmits<{ (e: 'acted', notice: string): void }>()
+const emit = defineEmits<{ (e: 'acted', notice: string): void; (e: 'checkout', notice: string): void }>()
 
 interface Pending {
   kind: 'approve' | 'merge'
@@ -24,11 +24,32 @@ const method = ref<MergeMethod | null>(null)
 const comment = ref('')
 const busy = ref(false)
 const error = ref('')
+const checkoutError = ref('')
 const commentEl = ref<HTMLTextAreaElement>()
 const cancelEl = ref<HTMLButtonElement>()
 
 const approveReason = computed(() => approveBlocker(props.pr, props.me))
 const mergeReason = computed(() => mergeBlocker(props.pr))
+
+async function checkout(): Promise<void> {
+  if (busy.value || props.refreshing) return
+  busy.value = true
+  checkoutError.value = ''
+  let notice = ''
+  try {
+    const status = await window.api.gitStatus()
+    if (status.files.length && !window.confirm(
+      `You have ${status.files.length} uncommitted change(s).\n\nGit will carry them over to the PR branch, or refuse if they conflict. Switch anyway?`
+    )) return
+    await window.api.ghPrCheckoutInVsCode(props.pr.number)
+    notice = `Checked out #${props.pr.number} and opened it in VS Code Insiders.`
+  } catch (e) {
+    checkoutError.value = errorMessage(e)
+  } finally {
+    busy.value = false
+    emit('checkout', notice)
+  }
+}
 
 // The PR can be refreshed behind an open dialog: what it names must still be true.
 const stale = computed(() => {
@@ -90,6 +111,9 @@ function onKey(ev: KeyboardEvent): void {
 <template>
   <div v-if="pr.state === 'OPEN'" class="pra">
     <div class="pra-buttons">
+      <button :disabled="busy || refreshing" title="Check out this PR in the current workspace and open it in VS Code Insiders" @click="checkout">
+        {{ busy && !pending ? 'Checking out...' : 'Check out in VS Code Insiders' }}
+      </button>
       <button :disabled="!!approveReason || busy || refreshing" :title="approveReason ?? 'Approve this pull request, with or without a comment'" @click="open('approve')">
         Approve...
       </button>
@@ -97,6 +121,7 @@ function onKey(ev: KeyboardEvent): void {
         Merge...
       </button>
     </div>
+    <div v-if="checkoutError" class="error pra-reason" role="alert">{{ checkoutError }}</div>
     <div v-if="approveReason" class="dim pra-reason"><strong>Cannot approve:</strong> {{ approveReason }}</div>
     <div v-if="mergeReason" class="dim pra-reason"><strong>Cannot merge:</strong> {{ mergeReason }}</div>
     <div v-else-if="pr.mergeStateStatus === 'UNSTABLE'" class="warn pra-reason">Ready to merge, but not every check has passed (none of those is required).</div>
