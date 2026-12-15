@@ -189,7 +189,7 @@ onBeforeUnmount(() => {
         :src="src"
       ></iframe>
       <div v-else ref="scrollEl" class="scroll">
-        <pre v-if="raw" class="mono" style="padding: 12px; margin: 0" :style="{ whiteSpace: wordWrap ? 'pre-wrap' : 'pre' }">{{ text }}</pre>
+        <pre v-if="raw" class="mono" style="padding: 12px; margin: 0" :style="{ whiteSpace: wordWrap ? 'pre-wrap' : 'pre', overflowWrap: wordWrap ? 'anywhere' : 'normal' }">{{ text }}</pre>
         <MarkdownView v-else :source="text" :file="path" :token="token" @open-file="(r) => emit('open-file', r)" />
       </div>
       <FindBar
