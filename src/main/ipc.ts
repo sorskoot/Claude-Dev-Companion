@@ -10,6 +10,7 @@ import { run } from './cli'
 import * as gitSvc from './git'
 import * as ghSvc from './gh'
 import { approvePr, mergePr } from './prWrite'
+import { checkoutPrInVsCode } from './prCheckout'
 import { analyzeRisk, cachedRisk } from './prRisk'
 import { cachedPicture, drawPicture } from './prPicture'
 import { createFeedbackIssue } from './feedback'
@@ -118,6 +119,7 @@ const handlers: Handlers = {
   ghPrFileBlobs: async (ctx, number, path) => ghSvc.prFileBlobs(gitRoot(ctx), number, path),
   ghPrApprove: async (ctx, request) => approvePr(gitRoot(ctx), request),
   ghPrMerge: async (ctx, request) => mergePr(gitRoot(ctx), request),
+  ghPrCheckoutInVsCode: async (ctx, number) => checkoutPrInVsCode(gitRoot(ctx), number),
   ghPrRiskCached: async (ctx, number) => cachedRisk(gitRoot(ctx), number),
   ghPrRiskAnalyze: async (ctx, number) => analyzeRisk(gitRoot(ctx), number),
   ghPrPictureCached: async (ctx, number) => cachedPicture(gitRoot(ctx), number),

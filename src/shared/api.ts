@@ -429,6 +429,8 @@ export interface Api {
   ghPrApprove(request: ApproveRequest): Promise<void>
   /** WRITES TO GITHUB: merge the PR. Only call after the user confirmed. Never bypasses rules, auto-merges or deletes a branch. */
   ghPrMerge(request: MergeRequest): Promise<void>
+  /** Check out the PR in this workspace, then open the folder in VS Code Insiders. */
+  ghPrCheckoutInVsCode(number: number): Promise<void>
   /** The saved risk analysis of this PR (any commit; compare headRefOid), and whether one is running now. */
   ghPrRiskCached(number: number): Promise<{ result: PrRiskResult | null; running: boolean }>
   /** Run the risk analysis in the background with the headless Claude CLI (joins one already running for this PR). */
@@ -497,6 +499,7 @@ export const API_METHODS = [
   'ghPrFileBlobs',
   'ghPrApprove',
   'ghPrMerge',
+  'ghPrCheckoutInVsCode',
   'ghPrRiskCached',
   'ghPrRiskAnalyze',
   'ghPrPictureCached',
