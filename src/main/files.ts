@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs'
 import { join, sep } from 'node:path'
 import { listTrackedAndUntracked } from './git'
-import { safeJoin } from './paths'
+import { isInside, safeJoin } from './paths'
 import { LISTED_EXT as DOC_EXT } from '../shared/fileKinds'
 const SKIP_DIRS = new Set(['node_modules', '.git', 'out', 'dist', 'bin', 'obj'])
 
@@ -43,4 +43,22 @@ export async function readTextFile(root: string, rel: string): Promise<string> {
   const stat = await fs.stat(abs)
   if (stat.size > 5 * 1024 * 1024) throw new Error('File is too large to show')
   return fs.readFile(abs, 'utf8')
+}
+
+/** Resolve an existing workspace file, including its symlinks, before revealing it. */
+export async function fileToReveal(root: string, rel: string): Promise<string> {
+  const abs = safeJoin(root, rel)
+  let real: string
+  let realRoot: string
+  try {
+    ;[realRoot, real] = await Promise.all([fs.realpath(root), fs.realpath(abs)])
+  } catch (e) {
+    if (e instanceof Error && 'code' in e && (e.code === 'ENOENT' || e.code === 'ENOTDIR')) {
+      throw new Error(`File is not available on disk: ${rel}`)
+    }
+    throw e
+  }
+  if (!isInside(realRoot, real)) throw new Error(`Path is outside the workspace: ${rel}`)
+  if (!(await fs.stat(real)).isFile()) throw new Error(`Not a file: ${rel}`)
+  return abs
 }

@@ -86,6 +86,7 @@ only buttons that change a pull request on GitHub. (Claude sessions and your sav
   starts, so open a new session after adding one. `npm run pack` copies the repo's `.claude/skills` next to the .exe;
   `review-pr` is an example.
 - **Files**: Markdown (rendered, live reload) and HTML (sandboxed iframe, scripts allowed, toggle in the header).
+  Right-click a file in a file tree to reveal its local copy in the system file manager; files absent from disk report an error.
 - **Mermaid**: ` ```mermaid ` blocks in rendered Markdown (PR text, files, rendered and rich diffs) show as diagrams,
   drawn locally in the dark theme. Click one to open it large. They are pictures: links in a diagram do not work and
   Find skips their text. A diagram with an error keeps showing its source, with the reason below it.

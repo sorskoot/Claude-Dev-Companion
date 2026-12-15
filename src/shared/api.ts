@@ -394,6 +394,8 @@ export interface Api {
   openExternal(url: string): Promise<void>
   /** Opens a workspace file with its default app. */
   openPath(relPath: string): Promise<void>
+  /** Reveal an existing workspace file in the system file manager. */
+  revealFile(relPath: string): Promise<void>
 
   gitStatus(): Promise<StatusResult>
   gitBranches(): Promise<Branch[]>
@@ -476,6 +478,7 @@ export const API_METHODS = [
   'newWindow',
   'openExternal',
   'openPath',
+  'revealFile',
   'gitStatus',
   'gitBranches',
   'gitCheckout',
