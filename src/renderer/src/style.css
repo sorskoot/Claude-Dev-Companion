@@ -588,7 +588,8 @@ code {
   min-width: 0;
 }
 .diff-head > .status,
-.diff-head > .side-by-side {
+.diff-head > .side-by-side,
+.diff-head > .word-wrap {
   flex-shrink: 1;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -597,7 +598,8 @@ code {
   min-width: 0;
 }
 /* Never narrower than the checkbox itself. */
-.diff-head > .side-by-side {
+.diff-head > .side-by-side,
+.diff-head > .word-wrap {
   min-width: 22px;
 }
 .main-head .view-seg {

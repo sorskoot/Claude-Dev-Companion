@@ -9,6 +9,7 @@ import { useDomFind } from '../find'
 import { referenceFile, reviewFile, summarizeFile } from '../prompts'
 import ImageView from './ImageView.vue'
 import { fileKind } from '../../../shared/fileKinds'
+import { wordWrap } from '../wordWrap'
 
 // Every open document keeps its own pane (hidden while another tab is shown); `active` is the one on screen.
 const props = defineProps<{ path: string; token: string; active: boolean }>()
@@ -168,6 +169,7 @@ onBeforeUnmount(() => {
       <template v-else-if="image || model"></template>
       <template v-else>
         <label><input v-model="raw" type="checkbox" /> Raw</label>
+        <label v-if="raw" title="Word wrap"><input v-model="wordWrap" type="checkbox" /> Word wrap</label>
       </template>
       <button v-if="!image && !model" title="Find in document (Ctrl+F)" @click="openFind">Find</button>
       <AskClaude :items="askItems" />
@@ -187,7 +189,7 @@ onBeforeUnmount(() => {
         :src="src"
       ></iframe>
       <div v-else ref="scrollEl" class="scroll">
-        <pre v-if="raw" class="mono" style="padding: 12px; margin: 0; white-space: pre-wrap">{{ text }}</pre>
+        <pre v-if="raw" class="mono" style="padding: 12px; margin: 0" :style="{ whiteSpace: wordWrap ? 'pre-wrap' : 'pre' }">{{ text }}</pre>
         <MarkdownView v-else :source="text" :file="path" :token="token" @open-file="(r) => emit('open-file', r)" />
       </div>
       <FindBar

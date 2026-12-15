@@ -12,6 +12,7 @@ import AskClaude from './AskClaude.vue'
 import IconBtn from './IconBtn.vue'
 import { explainChange, explainPrFile, referenceFile, reviewChange, reviewPrFile } from '../prompts'
 import { addNote, noteFocus, notes, removeNotes, targetKey, updateNote, type NoteSide, type NoteTarget } from '../notes'
+import { wordWrap } from '../wordWrap'
 
 const props = defineProps<{ selection: Extract<Selection, { kind: 'git-diff' | 'pr-diff' }> }>()
 
@@ -148,6 +149,7 @@ const askItems = computed(() => {
         {{ richChanges ? `${richChanges} changed block${richChanges === 1 ? '' : 's'}` : 'No visible changes' }}
       </span>
       <label v-if="mode === 'diff'" class="side-by-side" title="Side by side"><input v-model="sideBySide" type="checkbox" /> Side by side</label>
+      <label v-if="mode === 'diff'" class="word-wrap" title="Word wrap"><input v-model="wordWrap" type="checkbox" /> Word wrap</label>
       <button :disabled="loading" @click="load">Reload</button>
     </div>
     <div class="main-body">
@@ -169,6 +171,7 @@ const askItems = computed(() => {
         :modified="sides.modified"
         :path="selection.kind === 'git-diff' ? selection.source.path : selection.path"
         :side-by-side="sideBySide"
+        :word-wrap="wordWrap"
         :notes="myNotes"
         @add-note="onAddNote"
         @update-note="updateNote"
