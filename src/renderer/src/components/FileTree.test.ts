@@ -34,6 +34,36 @@ describe('file tree context menu', () => {
     expect(document.querySelector('[role="menu"]')).toBeNull()
   })
 
+  it.each([
+    { key: 'F10', shiftKey: true },
+    { key: 'ContextMenu', shiftKey: false }
+  ])('opens the menu with $key and restores focus on Escape', async ({ key, shiftKey }) => {
+    const row = host.querySelector<HTMLElement>('[title="source.ts"]')!
+    expect(row.tabIndex).toBe(0)
+    row.focus()
+    const event = new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true })
+    row.dispatchEvent(event)
+    await nextTick()
+    const action = document.querySelector<HTMLButtonElement>('[role="menuitem"]')!
+    expect(event.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(action)
+    action.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+    expect(document.activeElement).toBe(row)
+  })
+
+  it('restores row focus after activating the keyboard-opened action', async () => {
+    const row = host.querySelector<HTMLElement>('[title="source.ts"]')!
+    row.focus()
+    row.dispatchEvent(new KeyboardEvent('keydown', { key: 'ContextMenu', bubbles: true, cancelable: true }))
+    await nextTick()
+    document.querySelector<HTMLButtonElement>('[role="menuitem"]')!.click()
+    await nextTick()
+    expect(revealFile).toHaveBeenCalledWith('source.ts')
+    expect(document.activeElement).toBe(row)
+  })
+
   it('dismisses the menu with Escape and reports reveal errors', async () => {
     const row = host.querySelector<HTMLElement>('[title="source.ts"]')!
     row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import Icon from './Icon.vue'
 import claudeMark from '../assets/claude.svg'
 import { errorMessage } from '../util'
@@ -42,27 +42,61 @@ const props = withDefaults(
 const emit = defineEmits<{ (e: 'select', path: string): void; (e: 'send', path: string): void }>()
 
 const menu = ref<{ path: string; x: number; y: number } | null>(null)
+const menuAction = ref<HTMLButtonElement | null>(null)
 const revealError = ref('')
-function closeMenu(): void {
+let menuOpener: HTMLElement | null = null
+function closeMenu(restoreFocus = true): void {
+  const opener = menuOpener
+  menuOpener = null
   menu.value = null
   document.removeEventListener('mousedown', onDocDown, true)
   document.removeEventListener('keydown', onDocKey, true)
-  window.removeEventListener('blur', closeMenu)
+  window.removeEventListener('blur', onWindowBlur)
+  if (restoreFocus && opener?.isConnected) opener.focus()
 }
 function onDocDown(ev: MouseEvent): void {
   if (!(ev.target as HTMLElement).closest?.('.ctx-menu')) closeMenu()
 }
 function onDocKey(ev: KeyboardEvent): void {
-  if (ev.key === 'Escape') closeMenu()
+  if (ev.key === 'Escape') {
+    ev.preventDefault()
+    ev.stopPropagation()
+    closeMenu()
+  } else if (ev.key === 'Tab') {
+    closeMenu()
+  }
+}
+function onWindowBlur(): void {
+  closeMenu(false)
+}
+function showMenu(row: Row, opener: HTMLElement, x: number, y: number): void {
+  revealError.value = ''
+  menuOpener = opener
+  const currentMenu = { path: row.path, x: Math.max(0, Math.min(x, window.innerWidth - 240)), y: Math.max(0, Math.min(y, window.innerHeight - 40)) }
+  menu.value = currentMenu
+  document.addEventListener('mousedown', onDocDown, true)
+  document.addEventListener('keydown', onDocKey, true)
+  window.addEventListener('blur', onWindowBlur)
+  void nextTick(() => {
+    if (menuOpener === opener && menu.value?.path === row.path) menuAction.value?.focus()
+  })
 }
 function openMenu(ev: MouseEvent, row: Row): void {
   if (row.kind !== 'file') return
   ev.preventDefault()
-  revealError.value = ''
-  menu.value = { path: row.path, x: Math.max(0, Math.min(ev.clientX, window.innerWidth - 240)), y: Math.max(0, Math.min(ev.clientY, window.innerHeight - 40)) }
-  document.addEventListener('mousedown', onDocDown, true)
-  document.addEventListener('keydown', onDocKey, true)
-  window.addEventListener('blur', closeMenu)
+  showMenu(row, ev.currentTarget as HTMLElement, ev.clientX, ev.clientY)
+}
+function onRowKey(ev: KeyboardEvent, row: Row): void {
+  if (row.kind !== 'file') return
+  if (ev.key === 'ContextMenu' || (ev.shiftKey && ev.key === 'F10')) {
+    ev.preventDefault()
+    const opener = ev.target as HTMLElement
+    const rect = (ev.currentTarget as HTMLElement).getBoundingClientRect()
+    showMenu(row, opener, rect.left, rect.bottom)
+  } else if (ev.target === ev.currentTarget && (ev.key === 'Enter' || ev.key === ' ')) {
+    ev.preventDefault()
+    emit('select', row.path)
+  }
 }
 async function revealOnDisk(): Promise<void> {
   const path = menu.value?.path
@@ -74,7 +108,7 @@ async function revealOnDisk(): Promise<void> {
     revealError.value = errorMessage(e)
   }
 }
-onBeforeUnmount(closeMenu)
+onBeforeUnmount(() => closeMenu(false))
 
 interface Node {
   name: string
@@ -202,8 +236,11 @@ reveal(props.selectedPath)
       :class="{ sel: r.kind === 'file' && r.path === selectedPath }"
       :style="{ paddingLeft: baseIndent + r.depth * 14 + 'px' }"
       :title="r.path"
+      :tabindex="r.kind === 'file' ? 0 : undefined"
+      :aria-haspopup="r.kind === 'file' ? 'menu' : undefined"
       @click="r.kind === 'dir' ? toggle(r.path) : emit('select', r.path)"
       @contextmenu="openMenu($event, r)"
+      @keydown="onRowKey($event, r)"
     >
       <Icon v-if="r.kind === 'dir'" name="chevron" :size="12" class="chev" :class="{ open: r.open }" />
       <span v-else class="badge" :class="r.item?.badgeClass">{{ r.item?.badge ?? '' }}</span>
@@ -227,8 +264,15 @@ reveal(props.selectedPath)
     </div>
     <Teleport to="body">
       <div v-if="menu" class="ctx-menu" role="menu" :style="{ left: menu.x + 'px', top: menu.y + 'px' }" @contextmenu.prevent>
-        <button role="menuitem" @click="revealOnDisk">Show in file manager</button>
+        <button ref="menuAction" role="menuitem" @click="revealOnDisk">Show in file manager</button>
       </div>
     </Teleport>
   </div>
 </template>
+
+<style scoped>
+.row:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+</style>
