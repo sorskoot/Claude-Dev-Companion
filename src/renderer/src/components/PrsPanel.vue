@@ -34,6 +34,7 @@ const error = ref('')
 const loading = ref(false)
 const loaded = ref(false)
 const filter = ref<PrFilter>(parseFilter(stored(FILTER_KEY)))
+const showDrafts = ref(false)
 const pins = ref<string[]>(parsePins(stored(PINS_KEY)))
 
 function setPins(next: string[]): void {
@@ -67,7 +68,7 @@ window.addEventListener('storage', onStorage)
 onBeforeUnmount(() => window.removeEventListener('storage', onStorage))
 
 const pinSet = computed(() => new Set(pins.value))
-const arranged = computed(() => arrangePrs(prs.value, { filter: filter.value, me: props.me, pins: pinSet.value }))
+const arranged = computed(() => arrangePrs(prs.value, { filter: filter.value, me: props.me, pins: pinSet.value, showDrafts: showDrafts.value }))
 const groups = computed(() => {
   const { pinned, others } = arranged.value
   if (!pinned.length) return [{ id: 'others', label: '', items: others }]
@@ -78,7 +79,8 @@ const groups = computed(() => {
   ].filter((g) => g.items.length)
 })
 const shown = computed(() => arranged.value.pinned.length + arranged.value.others.length)
-const count = (f: PrFilter): number => prs.value.filter((p) => matchesFilter(p, f, props.me)).length
+const count = (f: PrFilter): number =>
+  prs.value.filter((p) => matchesFilter(p, f, props.me, showDrafts.value || pinSet.value.has(prKey(p)))).length
 
 const isSel = (n: number) =>
   (props.selection.kind === 'pr' || props.selection.kind === 'pr-diff') && props.selection.number === n
@@ -89,6 +91,7 @@ const isPinned = (p: PrSummary) => pinSet.value.has(prKey(p))
   <div class="panel">
     <div class="panel-head">
       <span class="panel-title grow">Open pull requests</span>
+      <label title="Also show draft pull requests"><input v-model="showDrafts" type="checkbox" /> drafts</label>
       <IconBtn icon="refresh" title="Refresh" :disabled="loading" @click="load" />
     </div>
     <div class="seg pr-filter">

@@ -42,7 +42,8 @@ only buttons that change a pull request on GitHub. (Claude sessions and your sav
 - **Commits**: history per ref, click a commit for its files and diffs.
 - **PRs** (the tab **Git** opens on): open PRs of the repo, last updated first, description, checks, files, inline review threads, reviews, conversation.
   Filter the list on **Mine** (PRs you opened) or **To review** (you were asked to review, or have reviewed; team requests
-  are not counted). Click the pin in a PR's top right corner to keep it in a **Pinned** group at the top, whatever the filter. Pins are
+  are not counted). Draft PRs are hidden by default; tick **drafts** to show them. Click the pin in a PR's top right corner
+  to keep it in a **Pinned** group at the top, whatever the filter or draft setting. Pins are
   kept per repository (every worktree and window shares them) and go away when the PR is merged or closed.
   Each review thread has **Handle with Claude** in its header: it opens a new Claude session with a prompt to read that
   comment, fix it, commit, push, reply on the comment and resolve the thread. Nothing is sent; add details, then press Enter.

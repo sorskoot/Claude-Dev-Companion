@@ -22,7 +22,8 @@ export const reviewAsked = (p: PrSummary, me: string): boolean => p.reviewReques
 export const isReviewer = (p: PrSummary, me: string): boolean =>
   !isMine(p, me) && (reviewAsked(p, me) || p.reviewedBy.some((l) => same(l, me)))
 
-export function matchesFilter(p: PrSummary, filter: PrFilter, me: string | null): boolean {
+export function matchesFilter(p: PrSummary, filter: PrFilter, me: string | null, showDrafts = false): boolean {
+  if (p.isDraft && !showDrafts) return false
   if (filter === 'all') return true
   if (!me) return false
   return filter === 'mine' ? isMine(p, me) : isReviewer(p, me)
@@ -40,12 +41,12 @@ const byUpdated = (a: PrSummary, b: PrSummary): number =>
 /** Pinned PRs always show, whatever the filter; the rest follows the filter. Both lists: last updated first. */
 export function arrangePrs(
   prs: PrSummary[],
-  opts: { filter: PrFilter; me: string | null; pins: ReadonlySet<string> }
+  opts: { filter: PrFilter; me: string | null; pins: ReadonlySet<string>; showDrafts: boolean }
 ): { pinned: PrSummary[]; others: PrSummary[] } {
   const sorted = [...prs].sort(byUpdated)
   return {
     pinned: sorted.filter((p) => opts.pins.has(prKey(p))),
-    others: sorted.filter((p) => !opts.pins.has(prKey(p)) && matchesFilter(p, opts.filter, opts.me))
+    others: sorted.filter((p) => !opts.pins.has(prKey(p)) && matchesFilter(p, opts.filter, opts.me, opts.showDrafts))
   }
 }
 
