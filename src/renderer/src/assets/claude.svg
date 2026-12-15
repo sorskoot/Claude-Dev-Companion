@@ -1,4 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-<!-- Neutral four-point sparkle used for the "Ask Claude" actions. -->
-<path d="M50 6C54 34 66 46 94 50C66 54 54 66 50 94C46 66 34 54 6 50C34 46 46 34 50 6Z" fill="#5aa2ff"/>
+<path d="M50 13v12" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round"/>
+<circle cx="50" cy="10" r="6" fill="#ffd166"/>
+<path d="M25 25h50l10 10v38L75 83H25L15 73V35Z" fill="#55dfc8"/>
+<rect x="29" y="40" width="11" height="12" rx="2" fill="#15323b"/>
+<rect x="60" y="40" width="11" height="12" rx="2" fill="#15323b"/>
+<path d="M34 66h32" fill="none" stroke="#15323b" stroke-width="6" stroke-linecap="round"/>
 </svg>
