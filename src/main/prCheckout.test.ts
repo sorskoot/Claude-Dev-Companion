@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { gh } from './cli'
-import { checkoutPrInVsCode } from './prCheckout'
+import { acquireWorkspaceLock, checkoutPrInVsCode } from './prCheckout'
 import { openInVsCode } from './vscode'
 
 vi.mock('./cli', async (original) => ({ ...(await original<typeof import('./cli')>()), gh: vi.fn() }))
@@ -47,5 +47,25 @@ describe('checkoutPrInVsCode', () => {
     finish()
     await first
     await expect(checkoutPrInVsCode('workspace', 43)).resolves.toBeUndefined()
+  })
+
+  it('holds the workspace lock until VS Code has been launched', async () => {
+    let finish!: () => void
+    open.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve }))
+    const first = checkoutPrInVsCode('workspace', 42)
+    await vi.waitFor(() => expect(open).toHaveBeenCalled())
+    await expect(checkoutPrInVsCode('workspace', 43)).rejects.toThrow(/still running/)
+    finish()
+    await first
+  })
+
+  it('uses a filesystem lock that another app process cannot acquire for the same workspace', () => {
+    const release = acquireWorkspaceLock('workspace')
+    try {
+      expect(() => acquireWorkspaceLock('workspace')).toThrow(/still running/)
+    } finally {
+      release()
+    }
+    expect(() => acquireWorkspaceLock('workspace')()).not.toThrow()
   })
 })
