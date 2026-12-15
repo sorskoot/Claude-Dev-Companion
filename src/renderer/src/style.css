@@ -273,15 +273,9 @@ code {
 .claude-btn img {
   width: 24px;
   height: 24px;
-  opacity: 0.85;
-  transition: opacity 0.12s;
 }
 .claude-btn:hover:not(:disabled) {
   background: var(--bg-raised);
-}
-.claude-btn:hover img,
-.claude-btn.active img {
-  opacity: 1;
 }
 .claude-btn.active {
   background: var(--bg-sel);
