@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { gh } from './cli'
-import { acquireWorkspaceLock, checkoutPrInVsCode } from './prCheckout'
+import { gh, git } from './cli'
+import { checkoutPrInVsCode } from './prCheckout'
+import { checkout as checkoutBranch } from './git'
+import { acquireWorkspaceLock } from './workspaceCheckout'
 import { openInVsCode } from './vscode'
 
-vi.mock('./cli', async (original) => ({ ...(await original<typeof import('./cli')>()), gh: vi.fn() }))
+vi.mock('./cli', async (original) => ({ ...(await original<typeof import('./cli')>()), gh: vi.fn(), git: vi.fn() }))
 vi.mock('./vscode', () => ({ openInVsCode: vi.fn() }))
 
 const checkout = vi.mocked(gh)
@@ -11,6 +13,7 @@ const open = vi.mocked(openInVsCode)
 
 beforeEach(() => {
   checkout.mockReset().mockResolvedValue({ stdout: '', stderr: '' })
+  vi.mocked(git).mockReset().mockResolvedValue({ stdout: '', stderr: '' })
   open.mockReset().mockResolvedValue()
 })
 
@@ -57,6 +60,31 @@ describe('checkoutPrInVsCode', () => {
     await expect(checkoutPrInVsCode('workspace', 43)).rejects.toThrow(/still running/)
     finish()
     await first
+  })
+
+  it('blocks branch checkout until PR checkout and editor launch complete', async () => {
+    let finish!: () => void
+    open.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve }))
+    const first = checkoutPrInVsCode('workspace', 42)
+    await vi.waitFor(() => expect(open).toHaveBeenCalled())
+    await expect(checkoutBranch('workspace', 'main')).rejects.toThrow(/still running/)
+    expect(git).not.toHaveBeenCalled()
+    finish()
+    await first
+    await expect(checkoutBranch('workspace', 'main')).rejects.toThrow(/Unknown branch/)
+  })
+
+  it('blocks PR checkout while branch checkout is running and releases after failure', async () => {
+    let finish!: () => void
+    vi.mocked(git).mockImplementationOnce(() => new Promise((resolve) => {
+      finish = () => resolve({ stdout: '', stderr: '' })
+    }))
+    const first = checkoutBranch('workspace', 'main')
+    await expect(checkoutPrInVsCode('workspace', 42)).rejects.toThrow(/still running/)
+    expect(checkout).not.toHaveBeenCalled()
+    finish()
+    await expect(first).rejects.toThrow(/Unknown branch/)
+    await expect(checkoutPrInVsCode('workspace', 42)).resolves.toBeUndefined()
   })
 
   it('uses a filesystem lock that another app process cannot acquire for the same workspace', () => {

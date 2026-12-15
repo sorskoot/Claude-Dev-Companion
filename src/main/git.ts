@@ -5,6 +5,7 @@ import { BRANCH_FORMAT, LOG_FORMAT, parseBranches, parseLog, parseNameStatus, pa
 import { realpathSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { safeJoin } from './paths'
+import { withWorkspaceCheckout } from './workspaceCheckout'
 import {
   EMPTY_TREE,
   WORKTREE,
@@ -51,19 +52,21 @@ export async function branches(cwd: string): Promise<Branch[]> {
 }
 
 export async function checkout(cwd: string, name: string): Promise<void> {
-  const all = await branches(cwd)
-  const target = all.find((b) => b.name === name)
-  if (!target) throw new Error(`Unknown branch: ${name}`)
-  if (target.isCurrent) return
-  if (target.otherWorktree) throw new Error(`'${name}' is checked out in another worktree: ${target.otherWorktree}`)
-  if (!target.isRemote) {
-    await git(cwd, ['switch', name])
-    return
-  }
-  const local = name.slice(name.indexOf('/') + 1)
-  const existing = all.find((b) => !b.isRemote && b.name === local)
-  if (existing) await git(cwd, ['switch', local])
-  else await git(cwd, ['switch', '--track', name])
+  await withWorkspaceCheckout(cwd, async () => {
+    const all = await branches(cwd)
+    const target = all.find((b) => b.name === name)
+    if (!target) throw new Error(`Unknown branch: ${name}`)
+    if (target.isCurrent) return
+    if (target.otherWorktree) throw new Error(`'${name}' is checked out in another worktree: ${target.otherWorktree}`)
+    if (!target.isRemote) {
+      await git(cwd, ['switch', name])
+      return
+    }
+    const local = name.slice(name.indexOf('/') + 1)
+    const existing = all.find((b) => !b.isRemote && b.name === local)
+    if (existing) await git(cwd, ['switch', local])
+    else await git(cwd, ['switch', '--track', name])
+  })
 }
 
 export async function fetch(cwd: string): Promise<void> {
