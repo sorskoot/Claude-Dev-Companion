@@ -8,7 +8,7 @@ import NoteCard from './NoteCard.vue'
 // Thin wrapper around the Monaco diff editor so nothing else in the app depends on Monaco.
 // With `notes` given it also shows review notes between the lines: hover a line and click the + in the gutter (drag
 // over several lines for a range), or select lines and use "Add note for Claude" in the context menu.
-const props = defineProps<{ original: string; modified: string; path: string; sideBySide: boolean; notes?: DiffNote[] }>()
+const props = defineProps<{ original: string; modified: string; path: string; sideBySide: boolean; wordWrap: boolean; notes?: DiffNote[] }>()
 const emit = defineEmits<{
   (e: 'add-note', note: { side: NoteSide; startLine: number; endLine: number; code: string; body: string }): void
   (e: 'update-note', id: string, body: string): void
@@ -155,6 +155,7 @@ onMounted(() => {
     readOnly: true,
     originalEditable: false,
     renderSideBySide: props.sideBySide,
+    diffWordWrap: props.wordWrap ? 'on' : 'off',
     automaticLayout: true,
     minimap: { enabled: false },
     scrollBeyondLastLine: false,
@@ -181,6 +182,7 @@ onMounted(() => {
 })
 
 watch(() => [props.original, props.modified, props.path], setModels)
+watch(() => props.wordWrap, (v) => editor?.updateOptions({ diffWordWrap: v ? 'on' : 'off' }))
 watch(
   () => props.sideBySide,
   (v) => {
