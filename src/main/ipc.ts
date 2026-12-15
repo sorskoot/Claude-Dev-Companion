@@ -15,7 +15,7 @@ import { cachedPicture, drawPicture } from './prPicture'
 import { createFeedbackIssue } from './feedback'
 import { readScripts, scriptCommand } from './scripts'
 import { skillsAddDir } from './skills'
-import { listDocFiles, readTextFile } from './files'
+import { fileToReveal, listDocFiles, readTextFile } from './files'
 import { safeJoin } from './paths'
 import { createWindow, openExternalSafe, openWorkspace, openWorkspacePaths, recentWorkspaces, stateFor, switchWorkspace, type WindowState } from './windows'
 
@@ -83,6 +83,9 @@ const handlers: Handlers = {
   async openPath(ctx, rel) {
     const err = await shell.openPath(safeJoin(root(ctx), rel))
     if (err) throw new Error(err)
+  },
+  async revealFile(ctx, rel) {
+    shell.showItemInFolder(await fileToReveal(root(ctx), rel))
   },
 
   gitStatus: async (ctx) => gitSvc.status(gitRoot(ctx)),

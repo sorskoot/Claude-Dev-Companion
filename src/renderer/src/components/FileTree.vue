@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import Icon from './Icon.vue'
 import claudeMark from '../assets/claude.svg'
+import { errorMessage } from '../util'
 
 export interface TreeItem {
   /** Workspace-relative path with forward slashes. */
@@ -39,6 +40,41 @@ const props = withDefaults(
   { selectedPath: null, filter: '', baseIndent: 8, expandUpTo: 40, sendable: false, riskFirst: false }
 )
 const emit = defineEmits<{ (e: 'select', path: string): void; (e: 'send', path: string): void }>()
+
+const menu = ref<{ path: string; x: number; y: number } | null>(null)
+const revealError = ref('')
+function closeMenu(): void {
+  menu.value = null
+  document.removeEventListener('mousedown', onDocDown, true)
+  document.removeEventListener('keydown', onDocKey, true)
+  window.removeEventListener('blur', closeMenu)
+}
+function onDocDown(ev: MouseEvent): void {
+  if (!(ev.target as HTMLElement).closest?.('.ctx-menu')) closeMenu()
+}
+function onDocKey(ev: KeyboardEvent): void {
+  if (ev.key === 'Escape') closeMenu()
+}
+function openMenu(ev: MouseEvent, row: Row): void {
+  if (row.kind !== 'file') return
+  ev.preventDefault()
+  revealError.value = ''
+  menu.value = { path: row.path, x: Math.max(0, Math.min(ev.clientX, window.innerWidth - 240)), y: Math.max(0, Math.min(ev.clientY, window.innerHeight - 40)) }
+  document.addEventListener('mousedown', onDocDown, true)
+  document.addEventListener('keydown', onDocKey, true)
+  window.addEventListener('blur', closeMenu)
+}
+async function revealOnDisk(): Promise<void> {
+  const path = menu.value?.path
+  closeMenu()
+  if (!path) return
+  try {
+    await window.api.revealFile(path)
+  } catch (e) {
+    revealError.value = errorMessage(e)
+  }
+}
+onBeforeUnmount(closeMenu)
 
 interface Node {
   name: string
@@ -158,6 +194,7 @@ reveal(props.selectedPath)
 
 <template>
   <div>
+    <div v-if="revealError" class="error" role="alert">{{ revealError }}</div>
     <div
       v-for="r in rows"
       :key="r.kind + r.path"
@@ -166,6 +203,7 @@ reveal(props.selectedPath)
       :style="{ paddingLeft: baseIndent + r.depth * 14 + 'px' }"
       :title="r.path"
       @click="r.kind === 'dir' ? toggle(r.path) : emit('select', r.path)"
+      @contextmenu="openMenu($event, r)"
     >
       <Icon v-if="r.kind === 'dir'" name="chevron" :size="12" class="chev" :class="{ open: r.open }" />
       <span v-else class="badge" :class="r.item?.badgeClass">{{ r.item?.badge ?? '' }}</span>
@@ -187,5 +225,10 @@ reveal(props.selectedPath)
         >{{ RISK_LABEL[r.item.risk.level] }}</span
       >
     </div>
+    <Teleport to="body">
+      <div v-if="menu" class="ctx-menu" role="menu" :style="{ left: menu.x + 'px', top: menu.y + 'px' }" @contextmenu.prevent>
+        <button role="menuitem" @click="revealOnDisk">Show in file manager</button>
+      </div>
+    </Teleport>
   </div>
 </template>
