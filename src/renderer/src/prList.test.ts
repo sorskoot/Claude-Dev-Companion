@@ -51,21 +51,36 @@ describe('arrangePrs', () => {
   ]
 
   it('orders by last update, newest first, and the higher number first on a tie', () => {
-    const { pinned, others } = arrangePrs(prs, { filter: 'all', me: 'bob', pins: new Set() })
+    const { pinned, others } = arrangePrs(prs, { filter: 'all', me: 'bob', pins: new Set(), showDrafts: false })
     expect(numbers(pinned)).toEqual([])
     expect(numbers(others)).toEqual([4, 2, 3, 1])
   })
 
   it('lists pinned PRs apart, also when the filter would hide them', () => {
     const pins = new Set([prKey(prs[0]), prKey(prs[2])])
-    const { pinned, others } = arrangePrs(prs, { filter: 'mine', me: 'bob', pins })
+    const { pinned, others } = arrangePrs(prs, { filter: 'mine', me: 'bob', pins, showDrafts: false })
     expect(numbers(pinned)).toEqual([3, 1])
     expect(numbers(others)).toEqual([2])
   })
 
   it('does not reorder the list it was given', () => {
-    arrangePrs(prs, { filter: 'all', me: null, pins: new Set() })
+    arrangePrs(prs, { filter: 'all', me: null, pins: new Set(), showDrafts: false })
     expect(numbers(prs)).toEqual([1, 2, 3, 4])
+  })
+
+  it('hides drafts by default but always shows pinned drafts, even outside the selected filter', () => {
+    const drafts = [pr(5, { isDraft: true, author: 'bob' }), pr(6, { isDraft: true }), pr(7, { author: 'bob' })]
+    const pins = new Set([prKey(drafts[1])])
+    const { pinned, others } = arrangePrs(drafts, { filter: 'mine', me: 'bob', pins, showDrafts: false })
+    expect(numbers(pinned)).toEqual([6])
+    expect(numbers(others)).toEqual([7])
+  })
+
+  it('shows unpinned drafts when enabled, while still applying the selected filter', () => {
+    const drafts = [pr(5, { isDraft: true, author: 'bob' }), pr(6, { isDraft: true })]
+    const { pinned, others } = arrangePrs(drafts, { filter: 'mine', me: 'bob', pins: new Set(), showDrafts: true })
+    expect(numbers(pinned)).toEqual([])
+    expect(numbers(others)).toEqual([5])
   })
 })
 
