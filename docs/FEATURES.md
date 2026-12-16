@@ -6,8 +6,9 @@ Full behaviour reference, moved out of the README. Back to the [README](../READM
 
 The app changes things in only these places: branch switching, fetch and fast-forward pull, the clean-up of unused local
 branches and worktrees, saving an exported PR picture, filing a bug or idea from the Help menu, and **Approve** and
-**Merge** on a pull request. Approve and Merge are the
-only buttons that change a pull request on GitHub. (Claude sessions and your saved commands do what you let them do.)
+**Merge** on a pull request. Approve and Merge are the only buttons that change a pull request on GitHub. (Claude
+sessions and your saved commands do what you let them do.) For what the app reads, sends to GitHub or Claude, and keeps
+locally, see [Privacy and data flows](PRIVACY.md).
 
 - One workspace per window (File > New Window, Ctrl+Shift+N; Open Folder, Ctrl+O). Opening a folder that is already open focuses its window.
 - **Changes**: local changes vs HEAD, or compare two refs (merge-base like a PR), in a read-only Monaco diff. Toggle **Word wrap** in diffs or raw file previews; the choice is shared and remembered across restarts.
@@ -46,16 +47,19 @@ only buttons that change a pull request on GitHub. (Claude sessions and your sav
   to keep it in a **Pinned** group at the top, whatever the filter or draft setting. Pins are
   kept per repository (every worktree and window shares them) and go away when the PR is merged or closed.
   Each review thread has **Handle with Claude** in its header: it opens a new Claude session with a prompt to read that
-  comment, fix it, commit, push, reply on the comment and resolve the thread. Nothing is sent; add details, then press Enter.
+  comment, fix it, commit, push, reply on the comment and resolve the thread. The prompt is prepared but not submitted
+  until you press Enter.
   **Analyze risk** (above the changed files) has Claude rate every file High / Med / Low risk and impact, with the reason
-  on hover, and can list the High files first. It runs headless in the background (`claude -p` with Haiku, the PR diff
-  piped in, no tools, your own Claude login), so no terminal opens. The result is saved per PR in the app's user data
-  folder (`pr-risk/`) and marked out of date when the PR gets new commits.
+  on hover, and can list the High files first. Clicking it immediately runs headless (`claude -p` with Haiku, PR title,
+  body, changed-file list and diff piped in, no tools, your own Claude CLI setup); it does not wait for Enter. The diff
+  may be shortened. The result is saved per PR in the app's user data folder (`pr-risk/`) and marked out of date when
+  the PR gets new commits; it is not automatically deleted.
   Under the PR header a **change map** shows what kind of files changed (source, tests, docs, config, assets, generated) and
   in which folders, from the file list alone. The **Picture** section has **Draw this PR**: Claude describes the change as up
   to three diagrams (components, flow, sequence or states) and the app draws them, with added, changed and removed parts in
-  colour. It runs like the risk analysis (headless `claude -p`, here on Sonnet, the PR diff piped in, no tools), is saved per
-  PR (`pr-picture/`) and marked out of date on new commits. Claude may answer that no picture helps, and a PR with only
+  colour. Clicking it immediately runs like the risk analysis (headless `claude -p`, here on Sonnet, PR title, body,
+  changed-file list and diff piped in, no tools); it does not wait for Enter. The diff may be shortened. Results are saved per
+  PR (`pr-picture/`) and marked out of date on new commits; they are not automatically deleted. Claude may answer that no picture helps, and a PR with only
   documents, assets or generated files is not sent at all (there is a "Draw anyway" link). In a picture: point at a box to
   follow its arrows, click it to open the diff of its file. **Copy image** (PNG, light colours), **Save SVG** and **Save as
   page** (one self-contained HTML file, built from `src/renderer/src/picture/template.html`) take it out of the app.

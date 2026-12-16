@@ -28,7 +28,10 @@
 
 Pull requests and local changes are easier to review when the tool that shows the diff can also talk to Claude. The app
 shows changes, branches, commits, PRs and Markdown/HTML files in tabs, and starts Claude sessions with ready-made prompts
-(summarize, review, handle a review comment). Nothing is sent until you press Enter.
+(summarize, review, handle a review comment). A prepared prompt in an interactive Claude session is not submitted until
+you press Enter; **Analyze risk** and **Draw this PR** instead start a headless Claude request as soon as you click.
+Opening PRs also reads their data from GitHub. See [Privacy and data flows](docs/PRIVACY.md) for what leaves the app
+and what is kept locally.
 
 It changes things in only these places: branch switching, fetch and fast-forward pull, clean-up of unused local branches
 and worktrees, saving an exported PR picture, filing a bug or idea from the Help menu, and **Approve** and **Merge** on a
