@@ -1,6 +1,6 @@
 name: PR title
 
-# The title becomes the commit on main, and that commit decides the next version number.
+# The title becomes the commit on main.
 # A workflow of its own, so editing a title does not run the whole CI again.
 on:
   pull_request:

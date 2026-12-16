@@ -16,7 +16,7 @@ changes, run `git fetch origin` and make sure the branch is based on the latest 
 
 ## PR titles (and commit messages)
 
-The PR title becomes the commit on `main`, and that commit decides the next release version. CI
+The PR title becomes the commit on `main`. CI
 (`.github/workflows/pr-title.yml`) rejects titles that do not match:
 
 ```
@@ -25,8 +25,8 @@ The PR title becomes the commit on `main`, and that commit decides the next rele
 
 Format: `type(optional-scope)!: short description`
 
-- `feat`: a new user-facing feature. Gives a **minor** release.
-- `fix`: a bug fix. Patch release.
+- `feat`: a new user-facing feature.
+- `fix`: a bug fix.
 - `docs`: documentation only.
 - `style`: formatting or visual polish with no behaviour change.
 - `refactor`: code restructuring with no behaviour change.

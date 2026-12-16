@@ -12,7 +12,7 @@ The PR number is: $ARGUMENTS (optional; without it, describe the current branch 
    - With a number: `gh pr view <number>` and `gh pr diff <number>`.
    - Without: `git log main..HEAD --oneline` and `git diff main...HEAD`.
    - Read the touched files when the diff alone does not explain the why. Look for issue numbers in commits and the branch name.
-2. Pick the title per CLAUDE.md: `type(optional-scope)!: short description`, lowercase, imperative, no trailing period. Check it against the regex in CLAUDE.md. The type also decides the release version, so choose it carefully.
+2. Pick the title per CLAUDE.md: `type(optional-scope)!: short description`, lowercase, imperative, no trailing period. Check it against the regex in CLAUDE.md.
 3. Fill in the template below. Rules:
    - Headers use the blue form `## $\color{#01cdfe}{\textsf{TITLE}}$` exactly as shown (GitHub renders it; keep the `##`).
    - Explain the purpose and context, not just the title again. Lead with the problem, then the outcome.
