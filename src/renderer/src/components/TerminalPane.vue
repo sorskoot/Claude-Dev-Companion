@@ -5,6 +5,7 @@ import { FitAddon } from '@xterm/addon-fit'
 import '@xterm/xterm/css/xterm.css'
 import { errorMessage } from '../util'
 import { draftAfterInput } from '../tabs'
+import { enableSelectionCopy } from '../terminalCopy'
 import claudeMark from '../assets/claude.svg'
 
 import Icon from './Icon.vue'
@@ -78,6 +79,7 @@ onMounted(async () => {
   fit = new FitAddon()
   term.loadAddon(fit)
   term.open(host.value!)
+  enableSelectionCopy(term)
 
   term.onData((d) => {
     if (!id) return
