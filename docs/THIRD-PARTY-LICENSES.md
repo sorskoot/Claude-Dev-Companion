@@ -18,3 +18,20 @@ The generator uses `npm ls --omit=dev --all` so the notice list follows the inst
 2. Verify upstream license metadata and actual license files for changed production packages. If metadata is absent, add a version-specific override only after checking the exact published package and record its evidence in `scripts/license-overrides.json`.
 3. Run `npm test`, `npm run pack`, and `npm run dist`. Check the unpacked output for `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt`, `LICENSE.electron.txt`, and `LICENSES.chromium.html`; inspect the portable executable output before publishing.
 4. Do not treat generated notices as legal advice or proof that all distribution obligations are met. Refer ambiguous licenses, dual-license choices, native/vendor components, and asset provenance questions to qualified counsel.
+
+## Release controls
+
+Dispatch the Release workflow on protected `main` only after its push CI succeeds. The workflow checks the
+exact current main commit and requires the latest matching CI run and its code-change, test/build, and audit
+jobs to succeed. If main moves or CI is pending, failed, skipped, or absent, start again after it passes.
+The workflow creates the version tag at the verified commit and refuses to reuse an existing tag. If publishing
+fails after tag creation, inspect the tag and release before deciding how to recover; a retry will not reuse it.
+The workflow publishes a SHA-256 checksum beside the portable executable; it does not sign the executable or
+produce a provenance attestation. The checksum shares the release's trust boundary and is not an independent
+publisher signature. See the README for user verification and SmartScreen guidance.
+
+The in-workflow ref check cannot stop someone with permission to modify a workflow on another branch from
+dispatching modified workflow code. Restrict who may dispatch workflows and write release workflows/tokens
+using repository settings; a protected deployment environment with branch restrictions and approval is
+needed for a server-enforced release boundary. Configure and verify such settings separately; the workflow
+alone does not establish them.

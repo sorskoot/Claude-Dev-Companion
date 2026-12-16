@@ -1,6 +1,6 @@
 name: Release
 
-# Run by hand: Actions tab > Release > Run workflow, on the branch to release (normally main).
+# Run by hand: Actions tab > Release > Run workflow on main after its CI passes.
 # The new tag is the only record of the version: nothing is committed back.
 on:
   workflow_dispatch:
@@ -18,17 +18,28 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     permissions:
+      actions: read
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - name: Require protected main
+        if: github.ref != 'refs/heads/main' || !github.ref_protected
+        shell: bash
+        run: |
+          echo "::error::Release must run on protected main."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # All commits and tags, to find what changed since the last release.
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: npm
+      - name: Verify release commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/verify-release.mjs
       - name: Next version
         id: version
         shell: bash
@@ -41,12 +52,29 @@ jobs:
         run: npm version ${{ steps.version.outputs.version }} --no-git-tag-version --allow-same-version
       - if: steps.version.outputs.version
         run: npm run dist
+      - name: Generate SHA-256 checksum
+        if: steps.version.outputs.version
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $name = "ClaudeDevCompanion-$env:VERSION-portable.exe"
+          $hash = (Get-FileHash "dist/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText("dist/$name.sha256", "$hash  $name`n", [Text.UTF8Encoding]::new($false))
+      - name: Recheck release commit
+        if: steps.version.outputs.version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/verify-release.mjs
       - name: Tag and publish
         if: steps.version.outputs.version
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
-        run: >
-          gh release create "v$VERSION" "dist/ClaudeDevCompanion-$VERSION-portable.exe"
-          --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f "ref=refs/tags/v$VERSION" -f "sha=$GITHUB_SHA"
+          gh release create "v$VERSION" "dist/ClaudeDevCompanion-$VERSION-portable.exe" \
+            "dist/ClaudeDevCompanion-$VERSION-portable.exe.sha256" \
+            --verify-tag --title "v$VERSION" --generate-notes
