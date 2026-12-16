@@ -80,10 +80,12 @@ locally, see [Privacy and data flows](PRIVACY.md).
   is none, a new tab `PR #<n>` opens, so it is never typed into the session of another PR. **Ask a question in a new
   session** always opens a new tab, which then belongs to that PR. **Analyze conflict with Claude** and **Handle with
   Claude** also open a new tab, but it is a one-off task and never reused for other prompts. A PR session that holds
-  text you have not sent (prepared or typed; until you press Enter, Ctrl+C or Esc in it) is skipped, so a `/command`
+  text you have not sent (prepared or typed; until you press Enter, Ctrl+C without a selection or Esc in it) is skipped, so a `/command`
   is never pasted behind other text. Other prompts (files, local changes, commits) use the
   Claude session in front, else the one used last.
 - **Claude sessions** start on Sonnet (`claude --model sonnet`), whatever your default is; switch with `/model` in the session.
+- **Terminal copy**: select output and press Ctrl+C to copy it in Claude sessions, package.json scripts or saved-command
+  tabs without stopping the command. With no text selected, Ctrl+C still goes to the CLI to interrupt it.
 - **App skills**: put normal Claude skills in `.claude/skills/<name>/SKILL.md` next to the .exe (in dev: the project folder;
   `CDC_SKILLS_DIR` overrides the location). Claude sessions started by the app get that folder through `--add-dir`, so the
   skills exist in the app's sessions only, not in your other Claude sessions or in any repository. Read when a session
