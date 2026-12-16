@@ -25,26 +25,34 @@ jobs:
     outputs:
       code: ${{ steps.filter.outputs.code }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: node --test scripts/detect-code-changes.integration.mjs
       - id: filter
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           PR: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           # Pushes to main always run the checks, because a release follows them.
           if [ "$EVENT" != "pull_request" ]; then
             echo "code=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          files="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename')"
-          # Anything that is not documentation counts as code, workflows and lockfiles included.
-          if echo "$files" | grep -qvE '(\.md$|^docs/|^LICENSE$)'; then
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$RUNNER_TEMP/pr-before.json"
+          can_fetch="$(node scripts/detect-code-changes.mjs --can-fetch "$RUNNER_TEMP/pr-before.json")"
+          if [ "$can_fetch" != "true" ]; then
             echo "code=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "code=false" >> "$GITHUB_OUTPUT"
-            echo "Docs-only change: skipping typecheck, tests and build."
+            echo "Unknown or capped file count: running code checks."
+            exit 0
           fi
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --paginate --slurp > "$RUNNER_TEMP/pr-files.json"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$RUNNER_TEMP/pr-after.json"
+          node scripts/detect-code-changes.mjs "$RUNNER_TEMP/pr-before.json" "$RUNNER_TEMP/pr-files.json" "$RUNNER_TEMP/pr-after.json"
 
   check:
     name: Typecheck, test, build
