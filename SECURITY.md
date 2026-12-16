@@ -2,9 +2,9 @@
 
 ## Supported versions
 
-Only the latest published release is supported for security fixes. Older releases
-are unsupported; update to the latest release before reporting an issue that may
-already have been fixed.
+Security fixes are made to the current source on `main`; older versions are
+unsupported. Update and rebuild from `main` before reporting an issue that may
+already have been fixed. Prebuilt downloads are not planned.
 
 ## Reporting a vulnerability
 
