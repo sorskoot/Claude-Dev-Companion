@@ -12,6 +12,7 @@ locally, see [Privacy and data flows](PRIVACY.md).
 
 - One workspace per window (File > New Window, Ctrl+Shift+N; Open Folder, Ctrl+O). Opening a folder that is already open focuses its window.
 - **Changes**: local changes vs HEAD, or compare two refs (merge-base like a PR), in a read-only Monaco diff. Toggle **Word wrap** in diffs or raw file previews; the choice is shared and remembered across restarts.
+- **Binary diffs**: compare supported images side by side, with fade and difference modes; supported 3D models (`.gltf`, `.glb`, `.obj`, `.fbx`) show both versions side by side. These viewers are available for local changes and PR file reviews.
 - **Notes for Claude**: in any diff (local changes, a commit, a compare, a PR file), hover a line and click the **+** in
   the gutter (drag for several lines, or select lines and right-click **Add note for Claude**). The note shows under
   the line, like a GitHub review comment. A bar above the tabs counts the notes, lists them (click one to jump to it)

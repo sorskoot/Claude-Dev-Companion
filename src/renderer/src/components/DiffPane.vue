@@ -49,9 +49,8 @@ const image = computed(() => isImage(filePath.value))
 const model = computed(() => isModel(filePath.value))
 // three.js is big: it is only loaded when the first model is opened.
 const ModelView = defineAsyncComponent(() => import('./ModelView.vue'))
-/** Which version of a changed 3D model is shown (one viewer, so the two versions are looked at one after the other). */
-const modelSide = ref<'original' | 'modified'>('modified')
-const modelSrc = computed(() => (images.value ? (images.value[modelSide.value] ?? images.value.modified ?? images.value.original) : null))
+const ModelComparisonView = defineAsyncComponent(() => import('./ModelComparisonView.vue'))
+const modelSrc = computed(() => (images.value ? (images.value.modified ?? images.value.original) : null))
 // An SVG is also text: besides the drawing it can be shown as a text diff.
 const svgText = computed(() => isSvg(filePath.value) && !!sides.value && !sides.value.binary)
 const isMarkdown = computed(() => /\.(md|markdown)$/i.test(filePath.value))
@@ -72,7 +71,6 @@ async function load(): Promise<void> {
       images.value =
         sel.kind === 'git-diff' ? await window.api.gitFileBlobs(toRaw(sel.source) as GitSource) : await window.api.ghPrFileBlobs(sel.number, sel.path)
       mode.value = model.value ? 'model' : 'image'
-      modelSide.value = images.value.modified ? 'modified' : 'original'
       // The text of an SVG is optional extra: failing to read it must not hide the picture.
       if (isSvg(filePath.value)) {
         sides.value = await (sel.kind === 'git-diff' ? window.api.gitFileSides(toRaw(sel.source) as GitSource) : window.api.ghPrFileSides(sel.number, sel.path)).catch(() => null)
@@ -132,10 +130,6 @@ const askItems = computed(() => {
     <div class="main-head diff-head">
       <span class="title mono">{{ selection.kind === 'git-diff' ? selection.source.path : selection.path }}</span>
       <AskClaude :items="askItems" />
-      <span v-if="model && images?.original && images?.modified" class="seg" style="margin: 0">
-        <button :class="{ active: modelSide === 'original' }" style="padding: 2px 10px" @click="modelSide = 'original'">Before</button>
-        <button :class="{ active: modelSide === 'modified' }" style="padding: 2px 10px" @click="modelSide = 'modified'">After</button>
-      </span>
       <span v-if="svgText" class="seg view-seg" role="group" aria-label="View">
         <IconBtn icon="image" title="Image" :active="mode === 'image'" :aria-pressed="mode === 'image'" @click="mode = 'image'" />
         <IconBtn icon="changes" title="Diff" :active="mode === 'diff'" :aria-pressed="mode === 'diff'" @click="mode = 'diff'" />
@@ -156,7 +150,13 @@ const askItems = computed(() => {
       <div v-if="loading" class="empty">Loading...</div>
       <div v-else-if="error" class="error">{{ error }}</div>
       <ImageView v-else-if="images && mode === 'image'" :original="images.original" :modified="images.modified" />
-      <ModelView v-else-if="images && mode === 'model' && modelSrc" :key="modelSide" :src="modelSrc" :path="filePath" />
+      <ModelComparisonView
+        v-else-if="images && mode === 'model' && images.original && images.modified"
+        :original="images.original"
+        :modified="images.modified"
+        :path="filePath"
+      />
+      <ModelView v-else-if="images && mode === 'model' && modelSrc" :src="modelSrc" :path="filePath" />
       <div v-else-if="sides?.binary" class="empty">Binary file: no text diff.</div>
       <div v-else-if="sides && mode === 'rendered' && canRender" class="scroll">
         <MarkdownView :source="sides.modified" />
