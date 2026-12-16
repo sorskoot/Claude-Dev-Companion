@@ -64,7 +64,7 @@ locally, see [Privacy and data flows](PRIVACY.md).
   documents, assets or generated files is not sent at all (there is a "Draw anyway" link). In a picture: point at a box to
   follow its arrows, click it to open the diff of its file. **Copy image** (PNG, light colours), **Save SVG** and **Save as
   page** (one self-contained HTML file, built from `src/renderer/src/picture/template.html`) take it out of the app.
-  The picture is Claude's reading of the diff, so it can be wrong. Details: [PLAN.md](../PLAN.md), section 10.
+  The picture is Claude's reading of the diff, so it can be wrong. Details: [PLAN.md](../PLAN.md#pr-picture).
 - **Approve and Merge** (in an open PR, under its header). Both ask for confirmation first.
   **Approve** takes an optional comment and is submitted for the commit you were looking at. It is off on your own PR.
   **Merge** is on only when GitHub reports the PR as ready: open, not a draft, mergeable, and merge state clean (or only
