@@ -63,8 +63,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      # Builds the app and runs the real Electron/Chromium preview tests on Windows.
+      - run: npm run test:preview-isolation
       - run: npm test
-      - run: npm run build
 
   # A job of its own, so a failed check shows whether the code or a dependency is the problem. It can also fail on a PR
   # that changes no packages, when a new advisory is published.

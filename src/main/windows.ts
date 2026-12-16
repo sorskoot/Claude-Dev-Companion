@@ -144,6 +144,11 @@ export async function createWindow(workspacePath?: string | null): Promise<Brows
     openExternalSafe(url)
     return { action: 'deny' }
   })
+  // CSP does not reliably restrict a frame navigating itself. Only the trusted app frame may initiate
+  // subframe navigation; otherwise even a sandboxed preview could send data in a navigation URL.
+  win.webContents.on('will-frame-navigate', (event) => {
+    if (!event.isMainFrame && event.initiator !== win.webContents.mainFrame) event.preventDefault()
+  })
   win.webContents.on('will-navigate', (event, url) => {
     const dev = process.env['ELECTRON_RENDERER_URL']
     if (dev && url.startsWith(dev)) return

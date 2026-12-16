@@ -89,7 +89,17 @@ locally, see [Privacy and data flows](PRIVACY.md).
   skills exist in the app's sessions only, not in your other Claude sessions or in any repository. Read when a session
   starts, so open a new session after adding one. `npm run pack` copies the repo's `.claude/skills` next to the .exe;
   `review-pr` is an example.
-- **Files**: Markdown (rendered, live reload) and HTML (sandboxed iframe, scripts allowed, toggle in the header).
+- **Files**: Markdown (rendered, live reload) and HTML in a sandboxed iframe. HTML scripts are off by default.
+  The isolated preview supports inline scripts/styles and embedded data/blob assets but blocks local and remote
+  external resources. **Enable trusted resources** asks for explicit confirmation before allowing local and remote
+  resources and network access, including WebRTC. This also allows the page and its dependencies to read workspace
+  files and transmit them; requests may include credentials. Use it only if you trust all of them. The trusted mode remains sandboxed from app IPC;
+  cross-document frame navigation, forms and popups remain blocked. Trust is not saved and resets on tab switch or preview close, workspace or
+  document change, observed changes to the HTML file, and Reload. The file watcher can miss changes, and changes to
+  dependencies are not watched: revoke trust if those change. **Open externally** uses your normal browser, outside
+  these protections. The isolated mode relies on Chromium's CSP and `Connection-Allowlist` enforcement; this is
+  defense in depth, not an OS firewall or a guarantee against browser bugs or untested side channels. HTML find
+  requires scripts.
   Right-click a file in a file tree to reveal its local copy in the system file manager; files absent from disk report an error.
 - **Mermaid**: ` ```mermaid ` blocks in rendered Markdown (PR text, files, rendered and rich diffs) show as diagrams,
   drawn locally in the dark theme. Click one to open it large. They are pictures: links in a diagram do not work and

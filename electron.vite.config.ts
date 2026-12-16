@@ -11,7 +11,7 @@ function csp(): Plugin {
     "img-src 'self' data: blob: https: cdc: ghimg:",
     "font-src 'self' data:",
     "worker-src 'self' blob:",
-    'frame-src cdc:',
+    'frame-src cdc: cdc-trusted:',
     "connect-src 'self' cdc: data: blob:",
     "object-src 'none'",
     "base-uri 'none'"

@@ -23,9 +23,18 @@ const ModelView = defineAsyncComponent(() => import('./ModelView.vue'))
 const text = ref('')
 const error = ref('')
 const raw = ref(false)
-// Scripts are allowed by default (my docs use small scripts for filtering/scrolling); the sandbox keeps them isolated.
-const scripts = ref(true)
+// The network boundary depends on Chromium's policies; only opt in to scripts for trusted HTML.
+const scripts = ref(false)
+const trusted = ref(false)
+const trustDialog = ref(false)
+const cancelTrust = ref<HTMLButtonElement>()
 const version = ref(0)
+
+function resetTrust(): void {
+  trusted.value = false
+  scripts.value = false
+  trustDialog.value = false
+}
 
 async function load(): Promise<void> {
   error.value = ''
@@ -42,15 +51,38 @@ async function load(): Promise<void> {
 }
 
 // The iframe has no allow-same-origin: the page gets an opaque origin and cannot reach the app or its IPC bridge.
-const sandbox = computed(() => (scripts.value ? 'allow-scripts allow-popups' : 'allow-popups'))
-const src = computed(() => `${cdcUrl(props.token, props.path)}?v=${version.value}`)
+const sandbox = computed(() => (scripts.value ? 'allow-scripts' : ''))
+const src = computed(() => {
+  const url = cdcUrl(props.token, props.path)
+  return `${trusted.value && isHtml.value ? url.replace(/^cdc:/, 'cdc-trusted:') : url}?v=${version.value}`
+})
 
 const off = window.api.onFileChanged((rel) => {
-  if (rel === props.path) void load()
+  if (rel === props.path) {
+    resetTrust()
+    void load()
+  }
 })
 
 // The app watches the files of all open preview tabs; this pane only reacts to its own.
-watch(() => props.path, load, { immediate: true })
+watch([() => props.path, () => props.token], () => {
+  resetTrust()
+  void load()
+}, { immediate: true })
+
+function requestTrust(): void {
+  trustDialog.value = true
+  void nextTick(() => cancelTrust.value?.focus())
+}
+function grantTrust(): void {
+  trustDialog.value = false
+  trusted.value = true
+  scripts.value = true
+}
+function reload(): void {
+  if (trusted.value || trustDialog.value) resetTrust()
+  void load()
+}
 
 const askItems = computed(() => [
   { label: 'Summarize', text: summarizeFile(props.path) },
@@ -148,7 +180,10 @@ watch([text, raw], () => void nextTick(() => props.active && dom.open.value && d
 // The match highlights are shared by the whole window: paint this tab's matches again when it comes back to the front.
 watch(
   () => props.active,
-  (a) => a && dom.open.value && void nextTick(() => dom.run(true))
+  (a) => {
+    if (!a && (trusted.value || trustDialog.value)) resetTrust()
+    if (a && dom.open.value) void nextTick(() => dom.run(true))
+  }
 )
 
 onBeforeUnmount(() => {
@@ -164,7 +199,12 @@ onBeforeUnmount(() => {
     <div class="main-head">
       <span class="title mono">{{ path }}</span>
       <template v-if="isHtml">
-        <label><input v-model="scripts" type="checkbox" /> Scripts</label>
+        <label title="Run scripts within the current preview mode">
+          <input v-model="scripts" type="checkbox" /> Scripts
+        </label>
+        <span v-if="trusted" class="warn">Trusted resources enabled</span>
+        <button v-if="trusted" @click="resetTrust">Disable trusted resources</button>
+        <button v-else @click="requestTrust">Enable trusted resources</button>
       </template>
       <template v-else-if="image || model"></template>
       <template v-else>
@@ -173,7 +213,7 @@ onBeforeUnmount(() => {
       </template>
       <button v-if="!image && !model" title="Find in document (Ctrl+F)" @click="openFind">Find</button>
       <AskClaude :items="askItems" />
-      <button @click="load">Reload</button>
+      <button @click="reload">Reload</button>
       <button @click="openExternally">Open externally</button>
     </div>
     <div class="main-body">
@@ -183,7 +223,7 @@ onBeforeUnmount(() => {
       <iframe
         v-else-if="isHtml"
         ref="frameEl"
-        :key="`${scripts}-${path}`"
+        :key="`${trusted}-${scripts}-${path}`"
         class="html-view"
         :sandbox="sandbox"
         :src="src"
@@ -204,5 +244,38 @@ onBeforeUnmount(() => {
         @close="closeFind"
       />
     </div>
+    <div v-if="trustDialog" class="trust-backdrop" @mousedown.self="trustDialog = false" @keydown.esc="trustDialog = false">
+      <div class="trust-dialog" role="dialog" aria-modal="true" aria-label="Trust HTML preview">
+        <h3>Trust this HTML preview?</h3>
+        <p><strong>{{ path }}</strong> and its local and remote dependencies can read files in this workspace and send data over the network, including via WebRTC. Requests may include credentials, and remote resources may change without warning.</p>
+        <p>Enable this only if you trust the document and all its dependencies. Trust ends on reload, tab switch or close, workspace change, or when the app detects a change to this HTML file. Dependency changes are not watched.</p>
+        <div class="trust-buttons">
+          <button ref="cancelTrust" @click="trustDialog = false">Cancel</button>
+          <button class="primary" @click="grantTrust">Trust and load resources</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
+
+<style scoped>
+.trust-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+}
+.trust-dialog {
+  width: 520px;
+  max-width: 92vw;
+  padding: 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg-alt);
+}
+.trust-dialog h3 { margin-top: 0; }
+.trust-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+</style>
