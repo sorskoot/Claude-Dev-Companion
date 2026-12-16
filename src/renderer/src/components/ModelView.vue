@@ -13,7 +13,7 @@ import { extension } from '../../../shared/fileKinds'
 // Shows a glTF / GLB, OBJ or FBX model you can turn around with the mouse. `src` is where the bytes come from (a cdc://
 // URL for a file in the workspace, or a data: URL for a version out of git); `path` only says which format it is.
 // Files the model refers to (textures, .bin, .mtl) are found next to it when `src` is a cdc:// URL.
-const props = defineProps<{ src: string; path: string }>()
+const props = defineProps<{ src: string; path: string; label?: string }>()
 
 const host = ref<HTMLDivElement>()
 const loading = ref(false)
@@ -314,6 +314,7 @@ const summary = computed(() =>
 <template>
   <div class="mv">
     <div class="mv-bar">
+      <span v-if="label" class="mv-label">{{ label }}</span>
       <label><input v-model="wireframe" type="checkbox" /> Wireframe</label>
       <label><input v-model="showGrid" type="checkbox" /> Grid</label>
       <label title="Turn the model slowly"><input v-model="autoRotate" type="checkbox" /> Rotate</label>
@@ -356,6 +357,9 @@ const summary = computed(() =>
 }
 .mv-bar button {
   padding: 2px 10px;
+}
+.mv-label {
+  font-weight: 600;
 }
 .spacer {
   flex: 1;
