@@ -125,6 +125,12 @@ src/
 ## 🤝 Contributing
 
 Fork → `feature/name` → PR. PR titles must start with a type (`feat:`, `fix:`, `chore:`, ...).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks, and review guidance, and
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for participation expectations.
+
+## 🔒 Security
+
+See [SECURITY.md](SECURITY.md) for supported versions and private vulnerability reporting.
 
 ---
 
