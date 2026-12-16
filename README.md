@@ -82,6 +82,8 @@ npm run dist                                    # single portable .exe in dist/
 
 </details>
 
+Third-party notice generation and release-maintenance guidance: [docs/THIRD-PARTY-LICENSES.md](docs/THIRD-PARTY-LICENSES.md).
+
 ---
 
 ## 🏗 Tech Stack
@@ -126,4 +128,4 @@ Fork → `feature/name` → PR. PR titles must start with a type (`feat:`, `fix:
 ## 📄 License
 
 [Timmy Kokke](https://linkedin.com/in/timmykokke). Licensed under [MIT](LICENSE). This is an independent project and is not affiliated with or endorsed by Anthropic. "Claude" is a
-trademark of Anthropic; the app uses its own neutral sparkle icon (`assets/claude.svg`) and no Anthropic logo.
+trademark of Anthropic; the app uses repository UI artwork and does not use Anthropic's logo.
