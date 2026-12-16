@@ -1,0 +1,7 @@
+{
+  "khroma@2.1.0": {
+    "license": "MIT",
+    "source": "https://registry.npmjs.org/khroma/-/khroma-2.1.0.tgz",
+    "evidence": "The version-pinned published package includes a root license file containing the MIT license; its package metadata omits the license field."
+  }
+}
