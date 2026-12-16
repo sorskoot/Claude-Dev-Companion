@@ -16,5 +16,5 @@ The generator uses `npm ls --omit=dev --all` so the notice list follows the inst
 
 1. Review dependency and asset changes when updating `package.json`, `package-lock.json`, icons, or native components.
 2. Verify upstream license metadata and actual license files for changed production packages. If metadata is absent, add a version-specific override only after checking the exact published package and record its evidence in `scripts/license-overrides.json`.
-3. Run `npm test`, `npm run pack`, and `npm run dist`. Check the unpacked output for `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt`, `LICENSE.electron.txt`, and `LICENSES.chromium.html`; inspect the portable executable output.
+3. Run `npm test`, `npm run pack -- --publish never`, and `npm run dist`. Check the unpacked output for `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt`, `LICENSE.electron.txt`, and `LICENSES.chromium.html`; inspect the portable executable output.
 4. Do not treat generated notices as legal advice or proof that all distribution obligations are met. Refer ambiguous licenses, dual-license choices, native/vendor components, and asset provenance questions to qualified counsel.

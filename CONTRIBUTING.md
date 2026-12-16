@@ -5,8 +5,9 @@ discuss the approach. For bugs and smaller improvements, a pull request is fine.
 
 ## Development setup
 
-The app runs on Windows and requires Node.js 24, `git`, and the GitHub CLI (`gh`).
-See the [Windows quick start](README.md#-windows-quick-start) for setup and authentication.
+The app runs on Windows. Source development needs Node.js 24 and npm; Git is needed to clone the
+repository and use its Git features. GitHub CLI and Claude Code are needed only for their respective
+app features. See the [Windows quick start](README.md#-windows-quick-start) for setup and authentication.
 Install dependencies and start the app with:
 
 ```bash

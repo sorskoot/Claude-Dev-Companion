@@ -12,6 +12,8 @@
 
 > Review code with Claude, not around it: browse diffs and PRs, leave notes on lines, and send them to a Claude session in one prompt. Built on the `git` and `gh` CLIs, read-only apart from a few clearly named actions.
 
+This is a personal hobby project, shared in case it is useful as a tool, reference, or inspiration.
+
 <div align="center">
 
 <img src="assets/icon.svg" width="128" alt="Claude Dev Companion icon">
@@ -66,13 +68,28 @@ This project is shared as source; prebuilt GitHub downloads are not planned. Bui
 Windows x64. The app targets Windows 10 and 11, but the current instructions have not been verified on a
 clean Windows installation.
 
-1. Install [Node.js 24](https://nodejs.org/) (the version used by CI),
-   [Git for Windows](https://git-scm.com/install/windows), and the [GitHub CLI](https://cli.github.com/).
-   Ensure `node`, `npm`, `git`, and `gh` are on PATH. For GitHub features, run `gh auth login` and
-   `gh auth status`; the account needs access to the repositories you want to view.
-2. For Claude features, install [Claude Code](https://code.claude.com/docs/en/setup), ensure `claude` is on
-   PATH, and complete its authentication separately. Follow its current Windows prerequisites.
-3. Open a new PowerShell window and run:
+### Prerequisites
+
+- **Node.js and npm:** Install [Node.js 24](https://nodejs.org/) (the version used by CI); npm is included.
+  Both are needed to install dependencies and build or run from source. See the [npm documentation](https://docs.npmjs.com/cli/v11/commands/npm-ci).
+- **Git:** Install [Git for Windows](https://git-scm.com/install/windows) to clone this repository and use the
+  app's local Git features. See GitHub's [Git setup guide](https://docs.github.com/en/get-started/git-basics/set-up-git).
+- **GitHub CLI (`gh`):** Required for GitHub features such as pull requests and filing feedback, not for
+  building or opening the app. Follow the [installation instructions](https://github.com/cli/cli#installation)
+  and [authentication guide](https://cli.github.com/manual/gh_auth_login); run `gh auth login` and
+  `gh auth status` in a terminal. The account needs access to the repositories you want to view.
+  See the [GitHub CLI manual](https://cli.github.com/manual/) for usage.
+- **Claude Code CLI (`claude`):** Required for Claude sessions and analysis, not for building or opening
+  the app. Install and authenticate it separately using the [setup](https://code.claude.com/docs/en/setup),
+  [authentication](https://code.claude.com/docs/en/authentication), and
+  [quickstart](https://code.claude.com/docs/en/quickstart) guides.
+
+Ensure the commands you use are on PATH; open a new terminal and restart the app after changing PATH.
+Without `gh` or `claude`, their respective features are unavailable; other features can still be used.
+
+### Build and run locally
+
+Open PowerShell and run:
 
 ```powershell
 git clone https://github.com/sorskoot/Claude-Dev-Companion.git
@@ -82,12 +99,27 @@ npm run build
 npm start
 ```
 
-Open a repository folder in the app. Alternatively, `npm run dev` starts the development version.
+Open a repository folder in the app. Alternatively, `npm run dev` starts the development version without
+the separate build step. For contributing and authoring changes, see [CONTRIBUTING.md](CONTRIBUTING.md).
 Only build source and dependencies you trust: `npm ci` installs dependencies and may run permitted install
 scripts. Review [Privacy and data flows](docs/PRIVACY.md) before using Claude analysis or workspace commands.
 
+### Optional local packaging
+
+Run `npm run pack -- --publish never` to build an unpacked Windows app in `dist\win-unpacked\`; start it with:
+
+```powershell
+& ".\dist\win-unpacked\Claude Dev Companion.exe"
+```
+
+Alternatively, `npm run dist` builds `dist\ClaudeDevCompanion-<version>-portable.exe`, a local portable
+executable. Replace `<version>` with the generated file's version and run it from Explorer or PowerShell.
+Both commands above explicitly disable publishing. Windows may warn about an unsigned or unknown application;
+check your security policies rather than disabling protection.
+
 **Update:** close the app, review and save any local changes, then use `git pull --ff-only` in the source
 folder followed by `npm ci` and `npm run build`. Start it again with `npm start`; it does not update itself.
+If you use a packaged build, rerun the packaging command after updating.
 
 **Remove:** close the app and delete your source folder and any local build output you no longer need. This
 does not remove other repositories, Git, `gh`, Claude Code, their credentials, or the app's saved data.
@@ -100,6 +132,10 @@ features fail, check `gh auth status`, repository access, and connectivity. For 
 `claude` in a terminal and check its authentication and prerequisites. If Windows blocks the app, check
 Windows security and your organization's policies rather than disabling protection.
 
+**Third-party tools:** This project documents its own setup but does not provide support for installing,
+configuring, or authenticating Git, GitHub CLI, Claude Code, Node.js, or npm. Consult their linked
+documentation and support channels for those tools.
+
 <details>
 <summary>⚙ More commands</summary>
 
@@ -109,7 +145,7 @@ npx electron-vite preview -- C:\dev\some-repo   # open a folder directly
 npm test                                        # unit tests
 npm run test:preview-isolation                  # Electron integration test (disposable workspace and loopback only)
 npm run typecheck
-npm run pack                                    # unpacked app folder (electron-builder)
+npm run pack -- --publish never                 # unpacked app folder, no publishing
 npm run dist                                    # single portable .exe in dist/
 ```
 
