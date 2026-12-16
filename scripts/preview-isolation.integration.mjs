@@ -13,6 +13,8 @@ await mkdir(workspace)
 await mkdir(appData)
 execFileSync('git', ['init', '--quiet', workspace])
 const received = []
+let apiGate
+let releaseApi
 const server = createServer(async (req, res) => {
   if (req.url.startsWith('/app/')) {
     const path = resolve('out/renderer', '.' + decodeURIComponent(new URL(req.url, 'http://localhost').pathname.slice(4)))
@@ -31,7 +33,10 @@ const server = createServer(async (req, res) => {
   if (req.url === '/remote.js') return res.writeHead(200, { ...headers, 'Content-Type': 'text/javascript' }).end("document.body.dataset.remoteScript = 'loaded'")
   if (req.url === '/remote.css') return res.writeHead(200, { ...headers, 'Content-Type': 'text/css' }).end('body { color: rgb(4, 5, 6) }')
   if (req.url === '/remote.gif') return res.writeHead(200, { ...headers, 'Content-Type': 'image/gif' }).end(Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'base64'))
-  if (req.url === '/api') return res.writeHead(200, { ...headers, 'Content-Type': 'text/plain' }).end('remote-response')
+  if (req.url === '/api') {
+    if (apiGate) await apiGate
+    return res.writeHead(200, { ...headers, 'Content-Type': 'text/plain' }).end('remote-response')
+  }
   res.writeHead(204).end()
 })
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
@@ -270,11 +275,22 @@ try {
   await frame.getByText('not-run', { exact: true }).first().waitFor()
   assert.ok((await page.locator('iframe.html-view:visible').getAttribute('src')).startsWith('cdc://'), 'manual reload must revoke trust')
   assert.equal(await active.getByLabel('Scripts', { exact: true }).isChecked(), false)
+  // Keep the second "not-run" marker present until the file-change check completes.
+  apiGate = new Promise((resolve) => { releaseApi = resolve })
   await trustPreview()
   await frame.getByText('disposable-marker-123', { exact: true }).waitFor()
+  assert.ok((await page.locator('iframe.html-view:visible').getAttribute('src')).startsWith('cdc-trusted://'))
+  assert.equal(await frame.locator('#remote-result').textContent(), 'not-run')
   await writeFile(join(workspace, 'preview.html'), html + '\n')
-  await frame.getByText('not-run', { exact: true }).first().waitFor({ timeout: 10000 })
-  assert.ok((await page.locator('iframe.html-view:visible').getAttribute('src')).startsWith('cdc://'), 'observed HTML changes must revoke trust')
+  await page.waitForFunction(() =>
+    Array.from(document.querySelectorAll('iframe.html-view')).some((el) =>
+      el.getClientRects().length > 0 && el.getAttribute('src')?.startsWith('cdc://')
+    ), null, { timeout: 10000 })
+  await frame.locator('#result').filter({ hasText: /^not-run$/ }).waitFor()
+  assert.equal(await active.getByLabel('Scripts', { exact: true }).isChecked(), false, 'observed HTML changes must disable scripts')
+  assert.equal(await page.locator('iframe.html-view:visible').getAttribute('sandbox'), '', 'observed HTML changes must restore the isolated sandbox')
+  releaseApi()
+  apiGate = undefined
   await trustPreview()
   await frame.getByText('disposable-marker-123', { exact: true }).waitFor()
   await page.getByRole('button', { name: 'Disable trusted resources' }).click()
@@ -362,6 +378,7 @@ try {
   await closePeers(frame)
   console.log('HTML preview isolation integration passed')
 } finally {
+  releaseApi?.()
   if (app) await app.close()
   await new Promise((resolve) => server.close(resolve))
   udp.close()
