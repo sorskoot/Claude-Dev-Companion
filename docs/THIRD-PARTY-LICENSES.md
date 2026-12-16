@@ -21,14 +21,15 @@ The generator uses `npm ls --omit=dev --all` so the notice list follows the inst
 
 ## Release controls
 
-Dispatch the Release workflow on protected `main` only after its push CI succeeds. The workflow checks the
-exact current main commit and requires the latest matching CI run and its code-change, test/build, and audit
-jobs to succeed. If main moves or CI is pending, failed, skipped, or absent, start again after it passes.
+The project is shared as source and does not plan to publish downloadable releases. A legacy manual release
+workflow still exists, but should not be dispatched under this policy; its removal is a separate change.
+For reference, the workflow checks the exact current main commit and requires the latest matching CI run and
+its code-change, test/build, and audit jobs to succeed.
 The workflow creates the version tag at the verified commit and refuses to reuse an existing tag. If publishing
 fails after tag creation, inspect the tag and release before deciding how to recover; a retry will not reuse it.
 The workflow publishes a SHA-256 checksum beside the portable executable; it does not sign the executable or
 produce a provenance attestation. The checksum shares the release's trust boundary and is not an independent
-publisher signature. See the README for user verification and SmartScreen guidance.
+publisher signature.
 
 The in-workflow ref check cannot stop someone with permission to modify a workflow on another branch from
 dispatching modified workflow code. Restrict who may dispatch workflows and write release workflows/tokens

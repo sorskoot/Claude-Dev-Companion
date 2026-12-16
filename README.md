@@ -18,7 +18,7 @@
 
 <br><br>
 
-[Quick Start](#-quick-start) · [Features](#-features) · [Tech Stack](#-tech-stack) · [Roadmap](#-roadmap)
+[Quick Start](#-windows-quick-start) · [Features](#-features) · [Tech Stack](#-tech-stack) · [Roadmap](#-roadmap)
 
 </div>
 
@@ -60,64 +60,45 @@ Full details of every feature: [docs/FEATURES.md](docs/FEATURES.md).
 
 ---
 
-## 🚀 Windows installation
+## 🚀 Windows quick start
 
-The release is a **portable Windows x64 executable**, not an installer. It targets Windows 10 and 11;
-other Windows versions and architectures have not been established as supported. Node.js is bundled with
-the app: you do not need to install Node.js to run it.
+This project is shared as source; prebuilt GitHub downloads are not planned. Build and run it yourself on
+Windows x64. The app targets Windows 10 and 11, but the current instructions have not been verified on a
+clean Windows installation.
 
-1. Install [Git for Windows](https://git-scm.com/install/windows) and the [GitHub CLI](https://cli.github.com/).
-   Ensure `git` and `gh` are on PATH, then run `gh auth login` and `gh auth status` in a new terminal.
-   The signed-in account needs access to the repositories you want to view.
-2. For Claude features, install [Claude Code](https://code.claude.com/docs/en/setup), ensure `claude` is on PATH,
-   and complete its authentication separately. Follow its current Windows prerequisites; Node.js is only
-   needed if your chosen Claude Code installation method requires it.
-3. Download `ClaudeDevCompanion-<version>-portable.exe` from the project's
-   [GitHub Releases](https://github.com/sorskoot/Claude-Dev-Companion/releases), verify it as described below,
-   then run it and open a repository folder. Restart the app after changing PATH or CLI authentication.
-
-**Verify downloads.** New releases produced by the updated release workflow include a `.exe.sha256` file.
-Download it from the same release and, in PowerShell in that folder, compare the hash manually:
+1. Install [Node.js 24](https://nodejs.org/) (the version used by CI),
+   [Git for Windows](https://git-scm.com/install/windows), and the [GitHub CLI](https://cli.github.com/).
+   Ensure `node`, `npm`, `git`, and `gh` are on PATH. For GitHub features, run `gh auth login` and
+   `gh auth status`; the account needs access to the repositories you want to view.
+2. For Claude features, install [Claude Code](https://code.claude.com/docs/en/setup), ensure `claude` is on
+   PATH, and complete its authentication separately. Follow its current Windows prerequisites.
+3. Open a new PowerShell window and run:
 
 ```powershell
-Get-FileHash .\ClaudeDevCompanion-<version>-portable.exe -Algorithm SHA256
-Get-Content .\ClaudeDevCompanion-<version>-portable.exe.sha256
-```
-
-Replace `<version>` with the actual version in both commands. The hexadecimal hashes must match; otherwise
-do not run the file. Older releases may not have a checksum file; GitHub's release asset SHA-256 digest,
-when shown, can also be compared. A checksum delivered through the same release as the executable detects
-corruption but does **not** independently authenticate the publisher if that release is compromised.
-The workflow does not sign the executable or create a provenance attestation, and a matching hash is not
-proof that the binary is safe. Windows SmartScreen may warn about an unknown publisher; do not bypass a
-warning unless you have independently assessed and trust the download.
-
-**Update:** close all app windows, download and verify the newer executable, then replace the old file or run
-the new one from your chosen folder. The app does not install or update itself.
-
-**Remove:** close all app windows and delete the portable executable. This does not remove your repositories,
-Git, `gh`, Claude Code, their credentials, or the app's saved data. To remove the app profile too, first back
-up anything you need, then delete the corresponding Claude Dev Companion folder under `%APPDATA%`. It contains
-settings, recent paths, notes and cached PR analyses; see [Privacy and data flows](docs/PRIVACY.md).
-
-**Troubleshooting:** If Git, `gh`, or Claude is not found, check `git --version`, `gh --version`, and
-`claude --version` in a new terminal and restart the app after fixing PATH. If GitHub features fail, check
-`gh auth status`, repository access and connectivity. If Claude features fail, start `claude` in a terminal
-and check its authentication and prerequisites. If the file will not launch, check Windows security and
-your organization's policies rather than disabling protection. Review [Privacy and data flows](docs/PRIVACY.md)
-before using Claude analysis or running workspace commands.
-
-## Development quick start
-
-For source development on Windows, use Node.js 24 (the CI version), Git and GitHub CLI on PATH.
-Authenticate `gh` for GitHub features and install/authenticate Claude Code for Claude features.
-
-```bash
 git clone https://github.com/sorskoot/Claude-Dev-Companion.git
 cd Claude-Dev-Companion
 npm ci
-npm run dev
+npm run build
+npm start
 ```
+
+Open a repository folder in the app. Alternatively, `npm run dev` starts the development version.
+Only build source and dependencies you trust: `npm ci` installs dependencies and may run permitted install
+scripts. Review [Privacy and data flows](docs/PRIVACY.md) before using Claude analysis or workspace commands.
+
+**Update:** close the app, review and save any local changes, then use `git pull --ff-only` in the source
+folder followed by `npm ci` and `npm run build`. Start it again with `npm start`; it does not update itself.
+
+**Remove:** close the app and delete your source folder and any local build output you no longer need. This
+does not remove other repositories, Git, `gh`, Claude Code, their credentials, or the app's saved data.
+To remove the app profile too, back up anything you need, then remove the corresponding Claude Dev Companion
+folder under `%APPDATA%`; see [Privacy and data flows](docs/PRIVACY.md).
+
+**Troubleshooting:** If a command is not found, check `node --version`, `npm --version`, `git --version`,
+`gh --version`, and `claude --version` in a new terminal and restart the app after fixing PATH. If GitHub
+features fail, check `gh auth status`, repository access, and connectivity. For Claude failures, start
+`claude` in a terminal and check its authentication and prerequisites. If Windows blocks the app, check
+Windows security and your organization's policies rather than disabling protection.
 
 <details>
 <summary>⚙ More commands</summary>
@@ -134,7 +115,7 @@ npm run dist                                    # single portable .exe in dist/
 
 </details>
 
-Third-party notice generation and release-maintenance guidance: [docs/THIRD-PARTY-LICENSES.md](docs/THIRD-PARTY-LICENSES.md).
+Third-party notice generation and packaging guidance: [docs/THIRD-PARTY-LICENSES.md](docs/THIRD-PARTY-LICENSES.md).
 
 ---
 

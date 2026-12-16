@@ -5,11 +5,12 @@ discuss the approach. For bugs and smaller improvements, a pull request is fine.
 
 ## Development setup
 
-The app runs on Windows and requires Node.js, `git`, and the GitHub CLI (`gh`).
+The app runs on Windows and requires Node.js 24, `git`, and the GitHub CLI (`gh`).
+See the [Windows quick start](README.md#-windows-quick-start) for setup and authentication.
 Install dependencies and start the app with:
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
