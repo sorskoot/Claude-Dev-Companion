@@ -51,7 +51,7 @@ pull request.
 | **Approve and Merge** | Both ask for confirmation; Merge is on only when GitHub reports the PR as ready |
 | **Branches and clean-up** | List, fetch, check out; preview and delete unused **local** branches and worktrees |
 | **Commits** | History per ref, with the files and diffs of each commit |
-| **Files** | Rendered Markdown with live reload and Mermaid diagrams; HTML in a sandboxed iframe |
+| **Files** | Rendered Markdown with live reload and Mermaid diagrams; isolated HTML preview with an explicit trusted-resource mode |
 | **Tabs and windows** | One workspace per window; tabs are remembered per folder |
 | **Claude sessions** | Start on Sonnet; PR prompts only go to the session of that PR |
 | **App skills** | Put skills in `.claude/skills/<name>/SKILL.md` next to the .exe |
@@ -78,6 +78,7 @@ npm run dev
 npm run build && npm start                      # production build, then run it
 npx electron-vite preview -- C:\dev\some-repo   # open a folder directly
 npm test                                        # unit tests
+npm run test:preview-isolation                  # Electron integration test (disposable workspace and loopback only)
 npm run typecheck
 npm run pack                                    # unpacked app folder (electron-builder)
 npm run dist                                    # single portable .exe in dist/

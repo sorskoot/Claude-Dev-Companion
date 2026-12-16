@@ -59,8 +59,10 @@ file, network, or service operations; their behavior is not limited to the data 
 sessions can also use tools and project configuration according to your Claude setup. Review a workspace and its
 commands before running them, especially if it came from an untrusted source.
 
-HTML previews run in a sandboxed iframe with scripts enabled by default; the **Scripts** toggle can disable them.
-Cross-origin requests from previewed pages are allowed. Treat HTML from an untrusted workspace as untrusted code and
-review it before previewing. The app's read-only local file viewer does not make project files or commands trustworthy.
+HTML previews start isolated, with scripts off and local and network resources blocked. **Enable trusted resources**
+requires confirmation and allows the page and its dependencies to read workspace files and send data over the network,
+including via WebRTC; requests may include credentials. This trust is temporary, but referenced dependencies can change while it is active and are not
+watched. The app's read-only local file viewer does not make project files or commands trustworthy. See
+[Features](FEATURES.md) for reset behavior and isolation limitations.
 
 For detailed feature behavior, see [Features](FEATURES.md).
